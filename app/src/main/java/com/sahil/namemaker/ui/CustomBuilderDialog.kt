@@ -26,7 +26,7 @@ import com.sahil.namemaker.utils.LocalStore
 import com.sahil.namemaker.utils.NameStyler
 import com.sahil.namemaker.utils.S2Theme
 import com.sahil.namemaker.utils.ThemeManager
-import java.util.Random
+import kotlin.random.Random
 
 class CustomBuilderDialog(
     private val context: Context,
