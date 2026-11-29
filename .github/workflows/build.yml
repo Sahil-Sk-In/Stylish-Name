@@ -50,35 +50,35 @@ jobs:
 
     - name: Rename APKs for Release
       run: |
-        cp app/build/outputs/apk/release/app-release.apk NameMaker-v3.8.0-Release-Signed.apk
-        cp app/build/outputs/apk/debug/app-debug.apk NameMaker-v3.8.0-Debug.apk
+        cp app/build/outputs/apk/release/app-release.apk NameMaker-v3.9.0-Release-Signed.apk
+        cp app/build/outputs/apk/debug/app-debug.apk NameMaker-v3.9.0-Debug.apk
 
     - name: Upload Artifacts
       uses: actions/upload-artifact@v4
       with:
         name: NameMaker-APKs
         path: |
-          NameMaker-v3.8.0-Release-Signed.apk
-          NameMaker-v3.8.0-Debug.apk
+          NameMaker-v3.9.0-Release-Signed.apk
+          NameMaker-v3.9.0-Debug.apk
 
     - name: Publish to GitHub Releases Page
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v3.8.0
-        name: "Name Maker v3.8.0 (Restored Classic Multi-Layer VIP & Bio Styler)"
+        tag_name: v3.9.0
+        name: "Name Maker v3.9.0 (Seamless Continuous Underline & Tight VIP Bio Stylers)"
         body: |
-          ### Name Maker v3.8.0 - Restored Classic Multi-Layer VIP & Aesthetic Bio Engine
+          ### Name Maker v3.9.0 - Seamless Continuous Underline & Tight VIP Bio Engine
 
-          **Download:** Download `NameMaker-v3.8.0-Release-Signed.apk` from **Assets** below and install directly on Android.
+          **Download:** Download `NameMaker-v3.9.0-Release-Signed.apk` from **Assets** below and install directly on Android.
 
           ---
-          #### What's New in v3.8.0:
-          - Restored the beloved multi-layer aesthetic intro and outro styling algorithm for names, bios, and profile quotes.
-          - Re-enabled complex ribbon stems, winged blade frames, and ornate crown pairs.
-          - Full 4-tab Custom Studio integration with live preview and custom glyph picker.
-          - Enhanced compatibility for Android 7.0+ through Android 15.
+          #### What's New in v3.9.0:
+          - **Seamless Unbroken Underline:** Bottom baseline combining ligatures now attach uninterrupted across words and spaces without broken gaps.
+          - **Tight Intro & Outro Clamping:** Intro filigree, ribbon stems, and outro tails now hug snug directly against both sides of the text without loose gaps.
+          - **Built-in Aesthetic Bio & Quote Cards:** Added multi-line framed bio cards (Aesthetic Bio Ribbon, VIP Royal Box, Celestial Quote, Social Bio Divider, Star Banner) right in the Quick Styler.
+          - Full 4-tab Custom Studio integration and performance optimizations.
         files: |
-          NameMaker-v3.8.0-Release-Signed.apk
-          NameMaker-v3.8.0-Debug.apk
+          NameMaker-v3.9.0-Release-Signed.apk
+          NameMaker-v3.9.0-Debug.apk
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

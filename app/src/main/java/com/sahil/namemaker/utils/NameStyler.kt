@@ -322,15 +322,23 @@ object NameStyler {
                 append(glyph)
                 val isLetter = rawInput[idx] in 'A'..'Z' || rawInput[idx] in 'a'..'z'
                 if (isLetter) {
-                    if (underlineMark != null) append(underlineMark)
                     when (idx) {
                         primaryCrownIdx -> append(primaryCrown)
                         secondaryCrownIdx -> append(secondaryCrown)
                         in flairSlots -> append(telegramFlairs[rng.nextInt(telegramFlairs.size)])
                     }
+                    if (underlineMark != null) append(underlineMark)
+                } else if (rawInput[idx] == ' ' && underlineMark != null && !spaced) {
+                    append(underlineMark)
                 }
             }
         }
+    }
+
+    private fun tightJoin(intro: String, word: String, outro: String): String {
+        val cleanIntro = intro.trimEnd()
+        val cleanOutro = outro.trimStart()
+        return "$cleanIntro$word$cleanOutro"
     }
 
     fun generateStyles(
@@ -370,45 +378,69 @@ object NameStyler {
 
         val results = mutableListOf<StyledNameResult>()
 
-        // 1..11: Advanced Multi-Layer Intro/Outro + Crowned + Underlined Telegram VIP Editions
+        // 1..14: Authentic Telegram VIP Editions with tight intro/outro and unbroken underline
         val e1 = pickEmoji()
-        results.add(StyledNameResult("Complex VIP Crown", "$e1 ${pickComplexIntro(false)}${dressTelegramWord(input, vipBlend, crownPool, rng, "\uABED", 2)}${pickComplexOutro(false)} $e1"))
+        val w1 = dressTelegramWord(input, vipBlend, crownPool, rng, "\uABED", 2)
+        results.add(StyledNameResult("Complex VIP Crown", "$e1 ${tightJoin(pickComplexIntro(false), w1, pickComplexOutro(false))} $e1"))
 
-        results.add(StyledNameResult("Heavy Arrow Crown", "${pickComplexIntro(true)}${dressTelegramWord(input, greekVelvet, crownPool, rng, "\u20EA\uABED", 1)}${pickComplexOutro(true)}"))
+        val w2 = dressTelegramWord(input, greekVelvet, crownPool, rng, "\u20EA\uABED", 1)
+        results.add(StyledNameResult("Heavy Arrow Crown", tightJoin(pickComplexIntro(true), w2, pickComplexOutro(true))))
 
         val e3 = pickEmoji()
-        results.add(StyledNameResult("Sans Italic Royalty", "$e3 ${pickComplexIntro(false)}${dressTelegramWord(input, boldItalic, crownPool, rng, "\uABED", 2)}${pickComplexOutro(false)} $e3"))
+        val w3 = dressTelegramWord(input, boldItalic, crownPool, rng, "\uABED", 2)
+        results.add(StyledNameResult("Sans Italic Royalty", "$e3 ${tightJoin(pickComplexIntro(false), w3, pickComplexOutro(false))} $e3"))
 
-        results.add(StyledNameResult("Miao Complex Layer", "${pickComplexIntro(true)}${dressTelegramWord(input, miaoGlow, crownPool, rng, "\uABED", 2)}${pickComplexOutro(true)}"))
+        val w4 = dressTelegramWord(input, miaoGlow, crownPool, rng, "\uABED", 2)
+        results.add(StyledNameResult("Miao Complex Layer", tightJoin(pickComplexIntro(true), w4, pickComplexOutro(true))))
 
         val e5 = pickEmoji()
-        results.add(StyledNameResult("Fullwidth Glow Crown", "$e5 ꯭ ̽𓆩꯭֯${dressTelegramWord(input, fullwidth, crownPool, rng, "\uABED", 1)}⚡꯭𓆪꯭ ${pickComplexOutro(false)} $e5"))
+        val w5 = dressTelegramWord(input, fullwidth, crownPool, rng, "\uABED", 1)
+        results.add(StyledNameResult("Fullwidth Glow Crown", "$e5 𓆩꯭֯${w5}⚡꯭𓆪꯭${pickComplexOutro(false).trimStart()} $e5"))
 
         val e6 = pickEmoji()
-        results.add(StyledNameResult("Bold Serif Crown", "$e6 ${pickComplexIntro(false)}${dressTelegramWord(input, boldSerif, crownPool, rng, "\uABED", 1)}${pickComplexOutro(false)} $e6"))
+        val w6 = dressTelegramWord(input, boldSerif, crownPool, rng, "\uABED", 1)
+        results.add(StyledNameResult("Bold Serif Crown", "$e6 ${tightJoin(pickComplexIntro(false), w6, pickComplexOutro(false))} $e6"))
 
-        results.add(StyledNameResult("Double Flair Signature", "${pickComplexIntro(true)} ${dressTelegramWord(input, vipBlend, crownPool, rng, "\u20EA", 2)} ${pickComplexOutro(true)}"))
+        val w7 = dressTelegramWord(input, vipBlend, crownPool, rng, "\u20EA", 2)
+        results.add(StyledNameResult("Double Flair Signature", tightJoin(pickCleanIntro(), w7, pickCleanOutro())))
 
         val e8 = pickEmoji()
-        results.add(StyledNameResult("Channel Drop Style", "$e8 ${pickComplexIntro(false)}${dressTelegramWord(input, greekVelvet, crownPool, rng, "\uABED", 2)}${pickComplexOutro(false)} $e8"))
+        val w8 = dressTelegramWord(input, greekVelvet, crownPool, rng, "\uABED", 2)
+        results.add(StyledNameResult("Channel Drop Style", "$e8 ${tightJoin(pickComplexIntro(false), w8, "")}⤸͢${pickComplexOutro(false).trimStart()} $e8"))
 
-        results.add(StyledNameResult("Under-Arrow Luxury", "${pickComplexIntro(true)}${dressTelegramWord(input, boldItalic, crownPool, rng, "\u20EA\uABED", 1)}${pickComplexOutro(true)}"))
+        val w9 = dressTelegramWord(input, boldItalic, crownPool, rng, "\u20EA\uABED", 1)
+        results.add(StyledNameResult("Under-Arrow Luxury", tightJoin(pickComplexIntro(true), w9, pickComplexOutro(true))))
 
         val e10 = pickEmoji()
-        results.add(StyledNameResult("Compact Crown Ribbon", "$e10 ⎯⎯꯭̽ ${dressTelegramWord(input, smallCaps, crownPool, rng, "\uABED", 1)} 𝆺꯭𝅥⎯⎯ $e10"))
+        val w10 = dressTelegramWord(input, smallCaps, crownPool, rng, "\uABED", 1)
+        results.add(StyledNameResult("Compact Crown Ribbon", "$e10 ⎯⎯꯭̽${w10}𝆺꯭𝅥⎯⎯ $e10"))
 
         val e11 = pickEmoji()
-        results.add(StyledNameResult("Winged Blade Crown", "$e11 𓆩꯭〬${dressTelegramWord(input, miaoGlow, crownPool, rng, "\uABED", 2)}𓆪꯭ꪾ $e11"))
+        val w11 = dressTelegramWord(input, miaoGlow, crownPool, rng, "\uABED", 2)
+        results.add(StyledNameResult("Winged Blade Crown", "$e11 𓆩꯭〬${w11}𓆪꯭ꪾ $e11"))
 
-        // 12..14: 3 Pure No-Underline Telegram Crown + Symbol + Intro + Outro Styles
         val e12 = pickEmoji()
-        results.add(StyledNameResult("Clean Crowned Vibe", "$e12 ${pickCleanIntro()} ${dressTelegramWord(input, greekVelvet, crownPool, rng, null, 1, spaced = true)} ${pickCleanOutro()} $e12"))
+        val w12 = dressTelegramWord(input, greekVelvet, crownPool, rng, null, 1, spaced = true)
+        results.add(StyledNameResult("Clean Crowned Vibe", "$e12 ${tightJoin(pickCleanIntro(), " $w12 ", pickCleanOutro())} $e12"))
 
         val e13 = pickEmoji()
-        results.add(StyledNameResult("Symbol Frame Crown", "$e13 ${pickCleanIntro()} ${dressTelegramWord(input, vipBlend, crownPool, rng, null, 2)} ${pickCleanOutro()} $e13"))
+        val w13 = dressTelegramWord(input, vipBlend, crownPool, rng, null, 2)
+        results.add(StyledNameResult("Symbol Frame Crown", "$e13 ⌜ $w13 ⌝ $e13"))
 
         val e14 = pickEmoji()
-        results.add(StyledNameResult("Minimalist Crown Spaced", "$e14 ${pickCleanIntro()} ${dressTelegramWord(input, smallCaps, crownPool, rng, null, 1, spaced = true)} ${pickCleanOutro()} $e14"))
+        val w14 = dressTelegramWord(input, smallCaps, crownPool, rng, null, 1, spaced = true)
+        results.add(StyledNameResult("Minimalist Crown Spaced", "$e14 ${pickCleanIntro()} $w14 ${pickCleanOutro()} $e14"))
+
+        // 15..20: Dedicated Bio Frames, Cards & Quote Stylers (for Profiles & Bios)
+        val tightBioWord = tightJoin(pickComplexIntro(false), dressTelegramWord(input, vipBlend, crownPool, rng, "\uABED", 1), pickComplexOutro(false))
+        val italicBioWord = dressTelegramWord(input, boldItalic, crownPool, rng, "\uABED", 1)
+
+        results.add(StyledNameResult("Aesthetic Bio Ribbon", "╭─── 𓆩♡𓆪 ───╮\n  ${tightBioWord}\n╰─── 𓆩♡𓆪 ───╯"))
+        results.add(StyledNameResult("VIP Royal Bio Box", "╔══ ≪ 👑 ≫ ══╗\n  ${tightBioWord}\n╚══ ≪ 👑 ≫ ══╝"))
+        results.add(StyledNameResult("Celestial Quote Bio", "❝ ${italicBioWord} ❞ 𓂃𝅄 ݂ ✧"))
+        results.add(StyledNameResult("Social Bio Divider", "«─── « ⋅ʚ♡ɞ⋅ » ───»\n${tightBioWord}\n«─── « ⋅ʚ♡ɞ⋅ » ───»"))
+        results.add(StyledNameResult("Star Ribbon Bio Banner", "ᯓ★ ${tightBioWord} 𝅅༎꯭"))
+        results.add(StyledNameResult("Gothic Crown Bio Seal", "☠︎ ⎯⎯꯭̽ ${italicBioWord} ꯭̽⎯⎯ ☠︎"))
 
         return results
     }
