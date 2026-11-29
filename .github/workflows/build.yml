@@ -41,6 +41,13 @@ jobs:
         name: build-failure-log
         path: build_output.log
 
+    - name: Emit Failure Summary Annotations
+      if: failure()
+      run: |
+        grep -E "^(e: |FAILURE:|> Task .* FAILED|Caused by:|Execution failed|.*error:)" build_output.log | head -n 25 | while IFS= read -r line; do
+          echo "::error::$line"
+        done || true
+
     - name: Rename APKs for Release
       run: |
         cp app/build/outputs/apk/release/app-release.apk NameMaker-v3.6.0-Release-Signed.apk
