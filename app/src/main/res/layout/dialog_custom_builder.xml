@@ -2,25 +2,26 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/customSheetRoot"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:orientation="vertical"
-    android:paddingHorizontal="14dp"
+    android:paddingHorizontal="16dp"
     android:paddingTop="10dp"
-    android:paddingBottom="16dp">
+    android:paddingBottom="12dp">
 
-    <!-- Drag Handle + Title -->
+    <!-- Drag Handle -->
     <View
         android:id="@+id/sheetHandle"
-        android:layout_width="40dp"
+        android:layout_width="44dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="10dp"
         android:background="#669CA3AF" />
 
+    <!-- Top Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="10dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -29,224 +30,231 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Custom VIP Name Builder"
-            android:textSize="16sp"
+            android:text="Custom Name Studio"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/btnSheetRemix"
             android:layout_width="wrap_content"
-            android:layout_height="28dp"
-            android:layout_marginEnd="6dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="8dp"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:paddingHorizontal="10dp"
-            android:text="Remix 🎲"
-            android:textSize="11sp"
+            android:paddingHorizontal="13dp"
+            android:text="Auto Style ✨"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/btnSheetClose"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:text="✕"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Sticky Always-Visible Live Preview Box -->
+    <!-- Sticky Always-Visible Live Preview Card -->
     <LinearLayout
         android:id="@+id/previewCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="14dp">
 
-        <TextView
-            android:id="@+id/tvPreviewBadge"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="LIVE PREVIEW (TAP TO COPY)"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvPreviewBadge"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:letterSpacing="0.06"
+                android:text="LIVE PREVIEW • TAP TO COPY"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnSpacingToggle"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="Spaced: Off"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvLivePreview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
             android:gravity="center"
-            android:minHeight="48dp"
-            android:paddingVertical="4dp"
+            android:minHeight="60dp"
+            android:paddingVertical="6dp"
             android:textIsSelectable="true"
-            android:textSize="19sp" />
+            android:textSize="21sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:gravity="end"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/btnPreviewStudio"
                 android:layout_width="wrap_content"
-                android:layout_height="28dp"
-                android:layout_marginEnd="6dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingHorizontal="11dp"
+                android:paddingHorizontal="13dp"
                 android:text="Studio ✏️"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnPreviewSave"
                 android:layout_width="wrap_content"
-                android:layout_height="28dp"
-                android:layout_marginEnd="6dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingHorizontal="11dp"
+                android:paddingHorizontal="13dp"
                 android:text="Save ★"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/btnPreviewCopy"
-                android:layout_width="wrap_content"
-                android:layout_height="28dp"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingHorizontal="14dp"
-                android:text="Copy"
-                android:textSize="11sp"
+                android:paddingHorizontal="16dp"
+                android:text="📋 Copy Name"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Scrollable Customization Steps -->
-    <androidx.core.widget.NestedScrollView
+    <!-- Name Input Box -->
+    <EditText
+        android:id="@+id/etCustomName"
         android:layout_width="match_parent"
-        android:layout_height="440dp"
-        android:clipToPadding="false"
-        android:fillViewport="true">
+        android:layout_height="46dp"
+        android:layout_marginBottom="10dp"
+        android:hint="Type your name here..."
+        android:imeOptions="actionDone"
+        android:inputType="textPersonName"
+        android:paddingHorizontal="16dp"
+        android:singleLine="true"
+        android:textSize="15sp" />
 
+    <!-- Modern 4-Tab Workspace Switcher -->
+    <LinearLayout
+        android:id="@+id/customTabsRow"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginBottom="10dp"
+        android:orientation="horizontal"
+        android:padding="3dp">
+
+        <TextView
+            android:id="@+id/tabLetters"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="Aa Letters"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tabCrowns"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1.15"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="👑 Crowns"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tabIntros"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="0.95"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="✨ Intros"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tabOutros"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.95"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="🎭 Outros"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Spacious Active Tab Workspace (Takes All Remaining Space) -->
+    <FrameLayout
+        android:id="@+id/customTabContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- TAB 1: LETTERS & ALPHABET GLYPHS -->
         <LinearLayout
+            android:id="@+id/paneLetters"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="12dp">
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-            <!-- 1. Name Input -->
-            <EditText
-                android:id="@+id/etCustomName"
-                android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginBottom="10dp"
-                android:hint="Enter your name..."
-                android:imeOptions="actionDone"
-                android:inputType="textPersonName"
-                android:paddingHorizontal="14dp"
-                android:singleLine="true"
-                android:textSize="14sp" />
-
-            <!-- 2. Underline Question + Picker -->
             <TextView
-                android:id="@+id/lblUnderlineAsk"
+                android:id="@+id/lblLetterPicker"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="5dp"
-                android:text="Want underline under your name?"
+                android:layout_marginBottom="6dp"
+                android:text="1. Tap a letter slot to customize:"
                 android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/rowUnderlineOptions"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
-
-            <!-- 3. Per-Letter Alphabet & Crown Customizer -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="5dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/lblLetterPicker"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Pick each letter &amp; crown (tap a slot):"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/btnSpacingToggle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="24dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:paddingHorizontal="9dp"
-                    android:text="Spaced: Off"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/rowLetterSlots"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
-
-            <!-- Quick Preset Fill Strip -->
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/rowPresets"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
-
-            <!-- Selected Letter Crown Strip -->
-            <TextView
-                android:id="@+id/lblSelectedCrown"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:text="Crown on selected letter:"
-                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <HorizontalScrollView
@@ -256,34 +264,116 @@
                 android:scrollbars="none">
 
                 <LinearLayout
-                    android:id="@+id/rowCrownChips"
+                    android:id="@+id/rowLetterSlots"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal" />
             </HorizontalScrollView>
 
-            <!-- Alphabet Glyph Grid for Selected Letter -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/rowPresets"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
             <TextView
                 android:id="@+id/lblGlyphGrid"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
-                android:text="Choose glyph for selected letter:"
-                android:textSize="11sp"
+                android:layout_marginBottom="6dp"
+                android:text="2. Pick glyph style for selected letter:"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvLetterGlyphs"
                 android:layout_width="match_parent"
-                android:layout_height="156dp"
-                android:layout_marginBottom="12dp"
-                android:nestedScrollingEnabled="true" />
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingBottom="8dp" />
+        </LinearLayout>
 
-            <!-- 4. Advanced Combined Intro Picker -->
+        <!-- TAB 2: CROWNS & UNDERLINES -->
+        <LinearLayout
+            android:id="@+id/paneCrowns"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/lblUnderlineAsk"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:text="Underline style under your name:"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/rowUnderlineOptions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <TextView
+                android:id="@+id/lblSelectedCrown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:text="Tap a letter slot, then pick a Crown:"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/rowCrownLetterSlots"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvCrownGrid"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingBottom="8dp" />
+        </LinearLayout>
+
+        <!-- TAB 3: INTROS -->
+        <LinearLayout
+            android:id="@+id/paneIntros"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -292,54 +382,70 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Intro Style:"
+                    android:text="Choose Intro:"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/btnCombineIntro"
                     android:layout_width="wrap_content"
-                    android:layout_height="24dp"
+                    android:layout_height="28dp"
                     android:layout_marginEnd="6dp"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:paddingHorizontal="9dp"
-                    android:text="+ Combine"
-                    android:textSize="10.5sp"
+                    android:paddingHorizontal="10dp"
+                    android:text="+ Layer"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/btnComplexIntro"
                     android:layout_width="wrap_content"
-                    android:layout_height="24dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="6dp"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:paddingHorizontal="9dp"
-                    android:text="Complex ✦"
-                    android:textSize="10.5sp"
+                    android:paddingHorizontal="10dp"
+                    android:text="✨ Complex"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnClearIntro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingHorizontal="10dp"
+                    android:text="Clear"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <HorizontalScrollView
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvIntroGrid"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:scrollbars="none">
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingBottom="8dp" />
+        </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/rowIntroChips"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
+        <!-- TAB 4: OUTROS & SIDE EMOJI -->
+        <LinearLayout
+            android:id="@+id/paneOutros"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
 
-            <!-- 5. Advanced Combined Outro Picker -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -348,55 +454,63 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Outro Style:"
+                    android:text="Choose Outro:"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/btnCombineOutro"
                     android:layout_width="wrap_content"
-                    android:layout_height="24dp"
+                    android:layout_height="28dp"
                     android:layout_marginEnd="6dp"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:paddingHorizontal="9dp"
-                    android:text="+ Combine"
-                    android:textSize="10.5sp"
+                    android:paddingHorizontal="10dp"
+                    android:text="+ Layer"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/btnComplexOutro"
                     android:layout_width="wrap_content"
-                    android:layout_height="24dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="6dp"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:paddingHorizontal="9dp"
-                    android:text="Complex ✦"
-                    android:textSize="10.5sp"
+                    android:paddingHorizontal="10dp"
+                    android:text="✨ Complex"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnClearOutro"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingHorizontal="10dp"
+                    android:text="Clear"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <HorizontalScrollView
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvOutroGrid"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:scrollbars="none">
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingBottom="8dp" />
 
-                <LinearLayout
-                    android:id="@+id/rowOutroChips"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
-
-            <!-- 6. Frame Emoji Picker -->
             <TextView
                 android:id="@+id/lblEmojiPicker"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="6dp"
                 android:text="Side Frame Emoji (Optional):"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -413,5 +527,5 @@
                     android:orientation="horizontal" />
             </HorizontalScrollView>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </FrameLayout>
 </LinearLayout>

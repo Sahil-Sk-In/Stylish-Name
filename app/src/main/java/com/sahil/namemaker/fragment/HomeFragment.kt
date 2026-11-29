@@ -131,23 +131,15 @@ class HomeFragment : Fragment() {
         cardSavedVault?.setOnClickListener { (activity as? MainActivity)?.openCatalogTab("saved") }
 
         btnCustomBuilder?.setOnClickListener {
-            val ctx = context ?: return@setOnClickListener
-            val raw = etQuickName?.text?.toString()?.trim().orEmpty()
-            val sample = raw.ifEmpty { LocalStore.getUserName(ctx).ifBlank { "Sahil" } }
-            com.sahil.namemaker.ui.CustomBuilderDialog(
-                context = ctx,
-                initialText = sample,
-                symbolTypeface = cachedSymbolTypeface,
-                intros = cachedIntros,
-                outros = cachedOutros,
-                crowns = cachedCrowns,
-                stars = cachedStars,
-                alphabet = cachedAlphabet,
-                onSavedVaultChanged = { refreshUI() }
-            ).show()
+            openCustomBuilder()
         }
 
-        btnShuffleQuick?.setOnClickListener {
+        btnShuffleQuick?.setOnClickListener { btn ->
+            btn.animate().cancel()
+            btn.animate().scaleX(0.92f).scaleY(0.92f).setDuration(60L).withEndAction {
+                btn.animate().scaleX(1f).scaleY(1f).setDuration(100L)
+                    .setInterpolator(OvershootInterpolator(1.4f)).start()
+            }.start()
             shuffleSeed++
             updateQuickPreview()
         }
@@ -282,6 +274,83 @@ class HomeFragment : Fragment() {
             alpha = 0f
             animate().alpha(1f).setDuration(360L).setStartDelay(130L).setInterpolator(decel).start()
         }
+    }
+
+    fun startAppSpotlightTour(onFinished: () -> Unit = {}) {
+        val act = activity ?: return
+        val customBtn = btnCustomBuilder ?: return
+        val nameInput = etQuickName ?: return
+        val refreshBtn = btnShuffleQuick ?: return
+        val studioCard = btnEditor ?: return
+
+        val steps = listOf(
+            com.sahil.namemaker.ui.SpotlightStep(
+                targetView = customBtn,
+                title = "Custom Name Studio 👑",
+                description = "Tap the glowing Custom 👑 button! Create your signature VIP name with custom letters, crowns, underlines, and multi-layer intros.",
+                tapHint = "👆 Tap Custom 👑 inside the glow to try it!",
+                circularCutout = true,
+                extraPadDp = 14f,
+                onSpotlightTap = { _, pause, resume ->
+                    pause()
+                    openCustomBuilder {
+                        resume()
+                    }
+                }
+            ),
+            com.sahil.namemaker.ui.SpotlightStep(
+                targetView = nameInput,
+                title = "Tap & Type Any Name ✍️",
+                description = "Tap this box anytime to enter any name. All 17+ VIP Telegram styles below update live as you type!",
+                tapHint = "👆 Tap the name box or press Next →",
+                circularCutout = false,
+                extraPadDp = 8f,
+                onSpotlightTap = { advance, _, _ ->
+                    nameInput.requestFocus()
+                    advance()
+                }
+            ),
+            com.sahil.namemaker.ui.SpotlightStep(
+                targetView = refreshBtn,
+                title = "Generate New Styles ↻",
+                description = "Tap \"New Styles ↻\" anytime to get fresh crowns, intros, and font mixes. Tap any style card below to copy immediately!",
+                tapHint = "👆 Tap New Styles ↻ to shuffle previews!",
+                circularCutout = true,
+                extraPadDp = 12f,
+                onSpotlightTap = { advance, _, _ ->
+                    refreshBtn.performClick()
+                    advance()
+                }
+            ),
+            com.sahil.namemaker.ui.SpotlightStep(
+                targetView = studioCard,
+                title = "Full A–Z Symbol Studio ✏️",
+                description = "Open Name Maker Studio for 2,300+ A–Z letters, clean CROWN tabs, and your Saved Vault. Enjoy creating!",
+                tapHint = "🚀 Tap Finish to start exploring!",
+                circularCutout = false,
+                extraPadDp = 8f
+            )
+        )
+
+        com.sahil.namemaker.ui.SpotlightIntroOverlay(act, steps, onFinished).attachAndStart()
+    }
+
+    fun openCustomBuilder(onDismissed: (() -> Unit)? = null) {
+        val ctx = context ?: return
+        val raw = etQuickName?.text?.toString()?.trim().orEmpty()
+        val sample = raw.ifEmpty { LocalStore.getUserName(ctx).ifBlank { "Sahil" } }
+        com.sahil.namemaker.ui.CustomBuilderDialog(
+            context = ctx,
+            initialText = sample,
+            symbolTypeface = cachedSymbolTypeface,
+            intros = cachedIntros,
+            outros = cachedOutros,
+            crowns = cachedCrowns,
+            stars = cachedStars,
+            alphabet = cachedAlphabet,
+            onSavedVaultChanged = { refreshUI() },
+            onDismissed = onDismissed
+        ).show()
     }
 
     fun refreshUI() {

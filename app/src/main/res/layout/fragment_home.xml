@@ -313,7 +313,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:paddingHorizontal="10dp"
-                android:text="Shuffle ✨"
+                android:text="New Styles ↻"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>

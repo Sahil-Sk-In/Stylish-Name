@@ -54,18 +54,23 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             playOpeningTransition()
-            if (!LocalStore.hasSetUserName(this)) {
-                window.decorView.postDelayed({
-                    if (!isFinishing && !isDestroyed) {
-                        showWelcomeNameDialog()
-                    }
-                }, 380L)
-            }
-            window.decorView.postDelayed({
-                if (!isFinishing && !isDestroyed) {
-                    com.sahil.namemaker.utils.UpdateChecker.checkForUpdates(this, manualCheck = false)
+            when {
+                !LocalStore.hasSetUserName(this) -> {
+                    window.decorView.postDelayed({
+                        if (!isFinishing && !isDestroyed) {
+                            showWelcomeNameDialog()
+                        }
+                    }, 380L)
                 }
-            }, 1800L)
+                !LocalStore.hasSeenSpotlight(this) -> {
+                    window.decorView.postDelayed({
+                        if (!isFinishing && !isDestroyed) {
+                            startHomeSpotlightTour { scheduleUpdateCheck(600L) }
+                        }
+                    }, 680L)
+                }
+                else -> scheduleUpdateCheck(1800L)
+            }
         }
 
         // Pre-warm fonts and assets in background after first frame so Studio & Catalog open instantly
@@ -118,6 +123,7 @@ class MainActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.nav_change_name -> showChangeNameDialog()
                 R.id.nav_theme -> showThemePickerDialog()
+                R.id.nav_tour -> startHomeSpotlightTour()
                 R.id.nav_channel -> openExternalUrl("https://t.me/sahil_stylish")
                 R.id.nav_dm -> openExternalUrl("https://t.me/md_sahil_sk")
                 R.id.nav_update -> com.sahil.namemaker.utils.UpdateChecker.checkForUpdates(this, manualCheck = true)
@@ -241,6 +247,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun scheduleUpdateCheck(delayMs: Long) {
+        window.decorView.postDelayed({
+            if (!isFinishing && !isDestroyed) {
+                com.sahil.namemaker.utils.UpdateChecker.checkForUpdates(this, manualCheck = false)
+            }
+        }, delayMs)
+    }
+
+    fun startHomeSpotlightTour(onFinished: () -> Unit = {}) {
+        switchTab(TAG_HOME)
+        window.decorView.postDelayed({
+            if (!isFinishing && !isDestroyed) {
+                (supportFragmentManager.findFragmentByTag(TAG_HOME) as? HomeFragment)
+                    ?.startAppSpotlightTour(onFinished)
+            }
+        }, 160L)
+    }
+
     private fun showWelcomeNameDialog() {
         val density = resources.displayMetrics.density
         val container = android.widget.LinearLayout(this).apply {
@@ -258,6 +282,20 @@ class MainActivity : AppCompatActivity() {
         }
         container.addView(input)
 
+        val finishOnboarding = {
+            updateNavHeader()
+            (supportFragmentManager.findFragmentByTag(TAG_HOME) as? HomeFragment)?.refreshUI()
+            if (!LocalStore.hasSeenSpotlight(this)) {
+                window.decorView.postDelayed({
+                    if (!isFinishing && !isDestroyed) {
+                        startHomeSpotlightTour { scheduleUpdateCheck(600L) }
+                    }
+                }, 260L)
+            } else {
+                scheduleUpdateCheck(1200L)
+            }
+        }
+
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("Welcome to Name Maker ✨")
             .setMessage("What should we call you? Your name will personalize live VIP style previews.")
@@ -266,13 +304,11 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton("Get Started 🚀") { _, _ ->
                 val entered = input.text.toString().trim()
                 LocalStore.setUserName(this, entered.ifEmpty { "Sahil" })
-                updateNavHeader()
-                (supportFragmentManager.findFragmentByTag(TAG_HOME) as? HomeFragment)?.refreshUI()
+                finishOnboarding()
             }
             .setNegativeButton("Skip") { _, _ ->
                 LocalStore.setUserName(this, "Sahil")
-                updateNavHeader()
-                (supportFragmentManager.findFragmentByTag(TAG_HOME) as? HomeFragment)?.refreshUI()
+                finishOnboarding()
             }
             .show()
     }

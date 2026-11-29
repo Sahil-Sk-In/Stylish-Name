@@ -12,6 +12,7 @@ object LocalStore {
     private const val PREF_STORE = "NameMakerStore"
     private const val KEY_USER_NAME = "userName"
     private const val KEY_NAME_SET = "has_set_user_name"
+    private const val KEY_SPOTLIGHT_SEEN = "has_seen_spotlight_v1"
     private const val KEY_FAVORITES = "favorites_json"
     private const val KEY_RECENT = "recent_json"
     private const val KEY_RECENT_SYMBOLS = "recent_symbols_json"
@@ -24,6 +25,16 @@ object LocalStore {
     fun hasSetUserName(context: Context): Boolean {
         return context.getSharedPreferences(PREF_USER, Context.MODE_PRIVATE)
             .getBoolean(KEY_NAME_SET, false)
+    }
+
+    fun hasSeenSpotlight(context: Context): Boolean {
+        return context.getSharedPreferences(PREF_USER, Context.MODE_PRIVATE)
+            .getBoolean(KEY_SPOTLIGHT_SEEN, false)
+    }
+
+    fun setSpotlightSeen(context: Context, seen: Boolean = true) {
+        context.getSharedPreferences(PREF_USER, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_SPOTLIGHT_SEEN, seen).apply()
     }
 
     fun getUserName(context: Context): String {

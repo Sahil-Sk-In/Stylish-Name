@@ -10,6 +10,8 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -22,44 +24,49 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.sahil.namemaker.R
 import com.sahil.namemaker.utils.LocalStore
 import com.sahil.namemaker.utils.NameStyler
+import com.sahil.namemaker.utils.S2Theme
 import com.sahil.namemaker.utils.ThemeManager
-import kotlin.random.Random
+import java.util.Random
 
 class CustomBuilderDialog(
     private val context: Context,
-    private val initialText: String,
+    initialText: String,
     private val symbolTypeface: Typeface,
     private val intros: List<String>,
     private val outros: List<String>,
     private val crowns: List<String>,
     private val stars: List<String>,
     private val alphabet: Map<String, List<String>>,
-    private val onSavedVaultChanged: (() -> Unit)? = null
+    private val onSavedVaultChanged: (() -> Unit)? = null,
+    private val onDismissed: (() -> Unit)? = null
 ) {
-    private var currentName = initialText.trim().ifEmpty { "Sahil" }
+
+    private var currentName: String = initialText.trim().ifEmpty { "Sahil" }
     private var letterTokens: MutableList<String> = mutableListOf()
-    private var crownsByIndex: MutableMap<Int, String> = mutableMapOf()
-    private var selectedSlotIndex = 0
-    private var selectedUnderline = "\uABED"
-    private var isSpaced = false
-    private var selectedIntro = ""
-    private var selectedOutro = ""
-    private var selectedEmoji = ""
-    private var combineIntroMode = false
-    private var combineOutroMode = false
-    private var remixSeed = 101
+    private val crownsByIndex: MutableMap<Int, String> = mutableMapOf()
+    private var selectedSlotIndex: Int = 0
+    private var selectedUnderline: String = NameStyler.underlineOptions[0].first
+    private var selectedIntro: String = ""
+    private var selectedOutro: String = ""
+    private var selectedEmoji: String = ""
+    private var isSpaced: Boolean = false
+    private var combineIntroMode: Boolean = false
+    private var combineOutroMode: Boolean = false
+    private var remixSeed: Int = (System.currentTimeMillis() and 0x7FFF).toInt()
+    private var activeTabIndex: Int = 0
 
     private lateinit var dialog: BottomSheetDialog
     private lateinit var rootView: View
     private lateinit var tvLivePreview: TextView
     private lateinit var rowUnderlineOptions: LinearLayout
     private lateinit var rowLetterSlots: LinearLayout
+    private lateinit var rowCrownLetterSlots: LinearLayout
     private lateinit var rowPresets: LinearLayout
-    private lateinit var rowCrownChips: LinearLayout
-    private lateinit var rvLetterGlyphs: RecyclerView
-    private lateinit var rowIntroChips: LinearLayout
-    private lateinit var rowOutroChips: LinearLayout
     private lateinit var rowEmojiChips: LinearLayout
+    private lateinit var rvLetterGlyphs: RecyclerView
+    private lateinit var rvCrownGrid: RecyclerView
+    private lateinit var rvIntroGrid: RecyclerView
+    private lateinit var rvOutroGrid: RecyclerView
     private lateinit var lblGlyphGrid: TextView
     private lateinit var lblSelectedCrown: TextView
     private lateinit var btnSpacingToggle: TextView
@@ -67,13 +74,21 @@ class CustomBuilderDialog(
     private lateinit var btnCombineOutro: TextView
     private lateinit var btnPreviewSave: TextView
 
-    private lateinit var glyphAdapter: GlyphAdapter
+    private lateinit var tabViews: List<TextView>
+    private lateinit var paneViews: List<View>
 
-    private val density get() = context.resources.displayMetrics.density
-    private val theme get() = ThemeManager.getCurrent(context)
-    private val accentColor get() = if (theme.isDark) theme.accent else theme.dark
-    private val chipIdleFill get() = if (theme.isDark) 0xFF1A1626.toInt() else 0xFFFFFFFF.toInt()
-    private val chipStroke get() = if (theme.isDark) 0xFF332A4A.toInt() else 0x224A148C
+    private lateinit var glyphAdapter: TileGridAdapter
+    private lateinit var crownAdapter: TileGridAdapter
+    private lateinit var introAdapter: TileGridAdapter
+    private lateinit var outroAdapter: TileGridAdapter
+
+    private val loadedTabs = BooleanArray(4)
+
+    private val density = context.resources.displayMetrics.density
+    private val theme: S2Theme = ThemeManager.getCurrent(context)
+    private val accentColor = theme.accent
+    private val chipIdleFill = if (theme.isDark) 0xFF1F1A2C.toInt() else 0xFFFFFFFF.toInt()
+    private val chipStroke = if (theme.isDark) 0xFF33294D.toInt() else 0x224A148C
 
     fun show() {
         dialog = BottomSheetDialog(context)
@@ -84,50 +99,44 @@ class CustomBuilderDialog(
         dialog.setOnShowListener {
             val bottomSheet = dialog.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)
             bottomSheet?.let { sheet ->
-                sheet.setBackgroundColor(theme.bg)
+                val targetHeight = (context.resources.displayMetrics.heightPixels * 0.93f).toInt()
+                sheet.layoutParams = sheet.layoutParams.apply { height = targetHeight }
+                sheet.background = ThemeManager.roundedCard(theme.bg, 0x00000000, 26f)
                 BottomSheetBehavior.from(sheet).apply {
+                    peekHeight = targetHeight
                     state = BottomSheetBehavior.STATE_EXPANDED
                     skipCollapsed = true
                     isDraggable = true
                 }
             }
         }
+        dialog.setOnDismissListener { onDismissed?.invoke() }
 
         bindViews(view)
         initDefaultState()
         applyTheme()
-        buildUnderlineOptions()
-        buildLetterSlots()
-        refreshGlyphGrid()
+        selectWorkspaceTab(0, animate = false)
         updateLivePreview()
         dialog.show()
 
-        // Populate lower horizontal chip strips after sheet opens so entrance is instant & lag-free
         view.post {
             if (dialog.isShowing) {
                 buildPresetStrip()
-                buildCrownChips()
             }
         }
-        view.postDelayed({
-            if (dialog.isShowing) {
-                buildIntroChips()
-                buildOutroChips()
-                buildEmojiChips()
-            }
-        }, 45L)
     }
 
     private fun bindViews(v: View) {
         tvLivePreview = v.findViewById(R.id.tvLivePreview)
         rowUnderlineOptions = v.findViewById(R.id.rowUnderlineOptions)
         rowLetterSlots = v.findViewById(R.id.rowLetterSlots)
+        rowCrownLetterSlots = v.findViewById(R.id.rowCrownLetterSlots)
         rowPresets = v.findViewById(R.id.rowPresets)
-        rowCrownChips = v.findViewById(R.id.rowCrownChips)
-        rvLetterGlyphs = v.findViewById(R.id.rvLetterGlyphs)
-        rowIntroChips = v.findViewById(R.id.rowIntroChips)
-        rowOutroChips = v.findViewById(R.id.rowOutroChips)
         rowEmojiChips = v.findViewById(R.id.rowEmojiChips)
+        rvLetterGlyphs = v.findViewById(R.id.rvLetterGlyphs)
+        rvCrownGrid = v.findViewById(R.id.rvCrownGrid)
+        rvIntroGrid = v.findViewById(R.id.rvIntroGrid)
+        rvOutroGrid = v.findViewById(R.id.rvOutroGrid)
         lblGlyphGrid = v.findViewById(R.id.lblGlyphGrid)
         lblSelectedCrown = v.findViewById(R.id.lblSelectedCrown)
         btnSpacingToggle = v.findViewById(R.id.btnSpacingToggle)
@@ -137,7 +146,28 @@ class CustomBuilderDialog(
 
         tvLivePreview.typeface = symbolTypeface
 
-        glyphAdapter = GlyphAdapter { chosenGlyph ->
+        tabViews = listOf(
+            v.findViewById(R.id.tabLetters),
+            v.findViewById(R.id.tabCrowns),
+            v.findViewById(R.id.tabIntros),
+            v.findViewById(R.id.tabOutros)
+        )
+        paneViews = listOf(
+            v.findViewById(R.id.paneLetters),
+            v.findViewById(R.id.paneCrowns),
+            v.findViewById(R.id.paneIntros),
+            v.findViewById(R.id.paneOutros)
+        )
+        tabViews.forEachIndexed { idx, tv ->
+            tv.setOnClickListener { selectWorkspaceTab(idx, animate = true) }
+        }
+
+        // Adapter 0: Letter Glyphs (6-column)
+        glyphAdapter = TileGridAdapter(
+            cellHeightDp = 46,
+            textSizeSp = 17f,
+            useSymbolFont = true
+        ) { chosenGlyph ->
             if (selectedSlotIndex in letterTokens.indices) {
                 letterTokens[selectedSlotIndex] = chosenGlyph
                 updateLivePreview()
@@ -147,11 +177,55 @@ class CustomBuilderDialog(
                 }
                 buildLetterSlots()
                 refreshGlyphGrid()
-                buildCrownChips()
+                if (loadedTabs[1]) refreshCrownGrid()
             }
         }
         rvLetterGlyphs.layoutManager = GridLayoutManager(context, 6)
         rvLetterGlyphs.adapter = glyphAdapter
+
+        // Adapter 1: Crowns (6-column)
+        crownAdapter = TileGridAdapter(
+            cellHeightDp = 48,
+            textSizeSp = 15f,
+            useSymbolFont = true
+        ) { chosenCrown ->
+            if (chosenCrown == "None") {
+                crownsByIndex.remove(selectedSlotIndex)
+            } else {
+                crownsByIndex[selectedSlotIndex] = chosenCrown
+            }
+            refreshCrownGrid()
+            buildLetterSlots()
+            updateLivePreview()
+        }
+        rvCrownGrid.layoutManager = GridLayoutManager(context, 6)
+        rvCrownGrid.adapter = crownAdapter
+
+        // Adapter 2: Intros (2-column wide cards)
+        introAdapter = TileGridAdapter(
+            cellHeightDp = 48,
+            textSizeSp = 14f,
+            useSymbolFont = true
+        ) { item ->
+            selectedIntro = if (item == "None") "" else if (combineIntroMode && selectedIntro.isNotEmpty()) "$selectedIntro$item" else item
+            refreshIntroGrid()
+            updateLivePreview()
+        }
+        rvIntroGrid.layoutManager = GridLayoutManager(context, 2)
+        rvIntroGrid.adapter = introAdapter
+
+        // Adapter 3: Outros (2-column wide cards)
+        outroAdapter = TileGridAdapter(
+            cellHeightDp = 48,
+            textSizeSp = 14f,
+            useSymbolFont = true
+        ) { item ->
+            selectedOutro = if (item == "None") "" else if (combineOutroMode && selectedOutro.isNotEmpty()) "$selectedOutro$item" else item
+            refreshOutroGrid()
+            updateLivePreview()
+        }
+        rvOutroGrid.layoutManager = GridLayoutManager(context, 2)
+        rvOutroGrid.adapter = outroAdapter
 
         val etName = v.findViewById<EditText>(R.id.etCustomName)
         etName.setText(currentName)
@@ -162,22 +236,24 @@ class CustomBuilderDialog(
                 val nextText = s?.toString()?.trim().orEmpty().ifEmpty { "Sahil" }
                 syncNameLength(nextText)
                 buildLetterSlots()
-                refreshGlyphGrid()
-                buildCrownChips()
+                if (activeTabIndex == 0) refreshGlyphGrid()
+                if (loadedTabs[1]) refreshCrownGrid()
                 updateLivePreview()
             }
             override fun afterTextChanged(s: Editable?) {}
         })
 
         v.findViewById<View>(R.id.btnSheetClose).setOnClickListener { dialog.dismiss() }
-        v.findViewById<View>(R.id.btnSheetRemix).setOnClickListener {
+        v.findViewById<View>(R.id.btnSheetRemix).setOnClickListener { btn ->
+            pulseView(btn)
             remixSeed += 17
             randomizeAll()
         }
 
-        tvLivePreview.setOnClickListener { copyPreview() }
-        v.findViewById<View>(R.id.btnPreviewCopy).setOnClickListener { copyPreview() }
-        btnPreviewSave.setOnClickListener {
+        tvLivePreview.setOnClickListener { copyPreview(it) }
+        v.findViewById<View>(R.id.btnPreviewCopy).setOnClickListener { copyPreview(it) }
+        btnPreviewSave.setOnClickListener { btn ->
+            pulseView(btn)
             val out = buildFinalString()
             LocalStore.saveText(context, out)
             onSavedVaultChanged?.invoke()
@@ -203,27 +279,92 @@ class CustomBuilderDialog(
         btnCombineIntro.setOnClickListener {
             combineIntroMode = !combineIntroMode
             styleChip(btnCombineIntro, combineIntroMode)
-            btnCombineIntro.text = if (combineIntroMode) "+ Layer: ON" else "+ Combine"
+            btnCombineIntro.text = if (combineIntroMode) "+ Layer: ON" else "+ Layer"
         }
-        v.findViewById<View>(R.id.btnComplexIntro).setOnClickListener {
+        v.findViewById<View>(R.id.btnComplexIntro).setOnClickListener { btn ->
+            pulseView(btn)
             remixSeed += 13
             val rng = Random(remixSeed.toLong())
             selectedIntro = NameStyler.buildComplexIntro(intros, stars, rng, allowEmoji = true)
-            buildIntroChips()
+            refreshIntroGrid()
+            updateLivePreview()
+        }
+        v.findViewById<View>(R.id.btnClearIntro).setOnClickListener {
+            selectedIntro = ""
+            refreshIntroGrid()
             updateLivePreview()
         }
 
         btnCombineOutro.setOnClickListener {
             combineOutroMode = !combineOutroMode
             styleChip(btnCombineOutro, combineOutroMode)
-            btnCombineOutro.text = if (combineOutroMode) "+ Layer: ON" else "+ Combine"
+            btnCombineOutro.text = if (combineOutroMode) "+ Layer: ON" else "+ Layer"
         }
-        v.findViewById<View>(R.id.btnComplexOutro).setOnClickListener {
+        v.findViewById<View>(R.id.btnComplexOutro).setOnClickListener { btn ->
+            pulseView(btn)
             remixSeed += 19
             val rng = Random(remixSeed.toLong())
             selectedOutro = NameStyler.buildComplexOutro(outros, stars, rng, allowEmoji = true)
-            buildOutroChips()
+            refreshOutroGrid()
             updateLivePreview()
+        }
+        v.findViewById<View>(R.id.btnClearOutro).setOnClickListener {
+            selectedOutro = ""
+            refreshOutroGrid()
+            updateLivePreview()
+        }
+    }
+
+    private fun selectWorkspaceTab(index: Int, animate: Boolean) {
+        if (index !in tabViews.indices) return
+        activeTabIndex = index
+
+        val idleTabFill = if (theme.isDark) 0xFF1F1A2C.toInt() else 0xFFEDE7F6.toInt()
+        tabViews.forEachIndexed { idx, tv ->
+            val selected = idx == activeTabIndex
+            val fill = if (selected) accentColor else idleTabFill
+            tv.background = ThemeManager.roundedCard(fill, if (selected) accentColor else chipStroke, 16f)
+            tv.setTextColor(ThemeManager.contrastOn(fill))
+        }
+
+        if (!loadedTabs[index]) {
+            loadedTabs[index] = true
+            when (index) {
+                0 -> {
+                    buildLetterSlots()
+                    refreshGlyphGrid()
+                }
+                1 -> {
+                    buildUnderlineOptions()
+                    buildLetterSlots()
+                    refreshCrownGrid()
+                }
+                2 -> refreshIntroGrid()
+                3 -> {
+                    refreshOutroGrid()
+                    buildEmojiChips()
+                }
+            }
+        }
+
+        val targetPane = paneViews[index]
+        paneViews.forEachIndexed { idx, pane ->
+            if (idx != index) pane.visibility = View.GONE
+        }
+        targetPane.visibility = View.VISIBLE
+        if (animate) {
+            targetPane.animate().cancel()
+            targetPane.alpha = 0f
+            targetPane.translationY = 14f
+            targetPane.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(150L)
+                .setInterpolator(DecelerateInterpolator(1.4f))
+                .start()
+        } else {
+            targetPane.alpha = 1f
+            targetPane.translationY = 0f
         }
     }
 
@@ -259,11 +400,16 @@ class CustomBuilderDialog(
         crownsByIndex.clear()
         val safeCrowns = NameStyler.safeCrowns(crowns)
         val mid = findMidLetterIndex()
-        if (mid >= 0) crownsByIndex[mid] = safeCrowns[rng.nextInt(safeCrowns.size)]
+        if (mid >= 0 && safeCrowns.isNotEmpty()) crownsByIndex[mid] = safeCrowns[rng.nextInt(safeCrowns.size)]
 
         selectedIntro = NameStyler.buildComplexIntro(intros, stars, rng, allowEmoji = true)
         selectedOutro = NameStyler.buildComplexOutro(outros, stars, rng, allowEmoji = true)
-        rebuildAllSections()
+
+        buildLetterSlots()
+        if (loadedTabs[0]) refreshGlyphGrid()
+        if (loadedTabs[1]) refreshCrownGrid()
+        if (loadedTabs[2]) refreshIntroGrid()
+        if (loadedTabs[3]) refreshOutroGrid()
         updateLivePreview()
     }
 
@@ -301,17 +447,6 @@ class CustomBuilderDialog(
         return after
     }
 
-    private fun rebuildAllSections() {
-        buildUnderlineOptions()
-        buildLetterSlots()
-        buildPresetStrip()
-        buildCrownChips()
-        refreshGlyphGrid()
-        buildIntroChips()
-        buildOutroChips()
-        buildEmojiChips()
-    }
-
     private fun buildUnderlineOptions() {
         rowUnderlineOptions.removeAllViews()
         NameStyler.underlineOptions.forEach { (mark, label) ->
@@ -320,6 +455,7 @@ class CustomBuilderDialog(
             tv.setOnClickListener {
                 selectedUnderline = mark
                 buildUnderlineOptions()
+                buildLetterSlots()
                 updateLivePreview()
             }
             rowUnderlineOptions.addView(tv)
@@ -327,13 +463,20 @@ class CustomBuilderDialog(
     }
 
     private fun buildLetterSlots() {
-        rowLetterSlots.removeAllViews()
+        populateSlotsInto(rowLetterSlots)
+        if (loadedTabs[1]) {
+            populateSlotsInto(rowCrownLetterSlots)
+        }
+    }
+
+    private fun populateSlotsInto(container: LinearLayout) {
+        container.removeAllViews()
         currentName.forEachIndexed { idx, ch ->
             if (ch == ' ') {
                 val spacer = View(context).apply {
-                    layoutParams = LinearLayout.LayoutParams((10 * density).toInt(), (36 * density).toInt())
+                    layoutParams = LinearLayout.LayoutParams((10 * density).toInt(), (40 * density).toInt())
                 }
-                rowLetterSlots.addView(spacer)
+                container.addView(spacer)
                 return@forEachIndexed
             }
             val display = buildString {
@@ -345,21 +488,21 @@ class CustomBuilderDialog(
             val tv = TextView(context).apply {
                 text = display
                 typeface = symbolTypeface
-                textSize = 15f
+                textSize = 16f
                 gravity = Gravity.CENTER
-                minWidth = (40 * density).toInt()
-                setPadding((10 * density).toInt(), (6 * density).toInt(), (10 * density).toInt(), (6 * density).toInt())
+                minWidth = (44 * density).toInt()
+                setPadding((12 * density).toInt(), (6 * density).toInt(), (12 * density).toInt(), (6 * density).toInt())
                 setOnClickListener {
                     selectedSlotIndex = idx
                     buildLetterSlots()
-                    refreshGlyphGrid()
-                    buildCrownChips()
+                    if (loadedTabs[0]) refreshGlyphGrid()
+                    if (loadedTabs[1]) refreshCrownGrid()
                 }
             }
             styleChip(tv, selected)
-            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (38 * density).toInt())
-            lp.marginEnd = (6 * density).toInt()
-            rowLetterSlots.addView(tv, lp)
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (42 * density).toInt())
+            lp.marginEnd = (7 * density).toInt()
+            container.addView(tv, lp)
         }
     }
 
@@ -389,40 +532,10 @@ class CustomBuilderDialog(
         }
     }
 
-    private fun buildCrownChips() {
-        rowCrownChips.removeAllViews()
-        val slotChar = currentName.getOrNull(selectedSlotIndex)?.uppercaseChar() ?: 'A'
-        lblSelectedCrown.text = "Crown on slot '${slotChar}':"
-        val activeCrown = crownsByIndex[selectedSlotIndex] ?: ""
-
-        val noneChip = createPillChip("No Crown", activeCrown.isEmpty())
-        noneChip.setOnClickListener {
-            crownsByIndex.remove(selectedSlotIndex)
-            buildCrownChips()
-            buildLetterSlots()
-            updateLivePreview()
-        }
-        rowCrownChips.addView(noneChip)
-
-        NameStyler.safeCrowns(crowns).take(40).forEach { crown ->
-            val chip = createPillChip(crown, activeCrown == crown)
-            chip.typeface = Typeface.DEFAULT
-            chip.textSize = 14f
-            chip.minWidth = (38 * density).toInt()
-            chip.setOnClickListener {
-                crownsByIndex[selectedSlotIndex] = crown
-                buildCrownChips()
-                buildLetterSlots()
-                updateLivePreview()
-            }
-            rowCrownChips.addView(chip)
-        }
-    }
-
     private fun refreshGlyphGrid() {
         val ch = currentName.getOrNull(selectedSlotIndex) ?: 'A'
         lblGlyphGrid.text = if (ch in 'A'..'Z' || ch in 'a'..'z') {
-            "Pick glyph for '${ch.uppercaseChar()}' (Studio alphabet):"
+            "2. Pick glyph style for '${ch.uppercaseChar()}':"
         } else {
             "Selected slot symbol:"
         }
@@ -436,68 +549,32 @@ class CustomBuilderDialog(
         glyphAdapter.submit(glyphs, currentGlyph)
     }
 
-    private fun buildIntroChips() {
-        rowIntroChips.removeAllViews()
-        val rawList = NameStyler.generateComplexIntroList(intros, stars, count = 16, seed = remixSeed)
-        val complexList = if (selectedIntro.isNotEmpty() && selectedIntro !in rawList) {
-            listOf(selectedIntro) + rawList
-        } else {
-            rawList
-        }
-        val noneTv = createPillChip("None", selectedIntro.isEmpty())
-        noneTv.setOnClickListener {
-            selectedIntro = ""
-            buildIntroChips()
-            updateLivePreview()
-        }
-        rowIntroChips.addView(noneTv)
-
-        complexList.forEach { item ->
-            val tv = createPillChip(item, selectedIntro == item)
-            tv.typeface = symbolTypeface
-            tv.setOnClickListener {
-                selectedIntro = if (combineIntroMode && selectedIntro.isNotEmpty()) {
-                    "$selectedIntro$item"
-                } else {
-                    item
-                }
-                buildIntroChips()
-                updateLivePreview()
-            }
-            rowIntroChips.addView(tv)
-        }
+    private fun refreshCrownGrid() {
+        val slotChar = currentName.getOrNull(selectedSlotIndex)?.uppercaseChar() ?: 'A'
+        lblSelectedCrown.text = "Tap a letter slot, then pick a Crown for '${slotChar}':"
+        val activeCrown = crownsByIndex[selectedSlotIndex] ?: "None"
+        val items = listOf("None") + NameStyler.safeCrowns(crowns)
+        crownAdapter.submit(items, activeCrown)
     }
 
-    private fun buildOutroChips() {
-        rowOutroChips.removeAllViews()
-        val rawList = NameStyler.generateComplexOutroList(outros, stars, count = 16, seed = remixSeed)
-        val complexList = if (selectedOutro.isNotEmpty() && selectedOutro !in rawList) {
-            listOf(selectedOutro) + rawList
-        } else {
-            rawList
+    private fun refreshIntroGrid() {
+        val rawList = NameStyler.generateComplexIntroList(intros, stars, count = 24, seed = remixSeed)
+        val items = buildList {
+            add("None")
+            if (selectedIntro.isNotEmpty() && selectedIntro !in rawList) add(selectedIntro)
+            addAll(rawList)
         }
-        val noneTv = createPillChip("None", selectedOutro.isEmpty())
-        noneTv.setOnClickListener {
-            selectedOutro = ""
-            buildOutroChips()
-            updateLivePreview()
-        }
-        rowOutroChips.addView(noneTv)
+        introAdapter.submit(items, selectedIntro.ifEmpty { "None" })
+    }
 
-        complexList.forEach { item ->
-            val tv = createPillChip(item, selectedOutro == item)
-            tv.typeface = symbolTypeface
-            tv.setOnClickListener {
-                selectedOutro = if (combineOutroMode && selectedOutro.isNotEmpty()) {
-                    "$selectedOutro$item"
-                } else {
-                    item
-                }
-                buildOutroChips()
-                updateLivePreview()
-            }
-            rowOutroChips.addView(tv)
+    private fun refreshOutroGrid() {
+        val rawList = NameStyler.generateComplexOutroList(outros, stars, count = 24, seed = remixSeed)
+        val items = buildList {
+            add("None")
+            if (selectedOutro.isNotEmpty() && selectedOutro !in rawList) add(selectedOutro)
+            addAll(rawList)
         }
+        outroAdapter.submit(items, selectedOutro.ifEmpty { "None" })
     }
 
     private fun buildEmojiChips() {
@@ -520,14 +597,14 @@ class CustomBuilderDialog(
     private fun createPillChip(label: String, selected: Boolean): TextView {
         val tv = TextView(context).apply {
             text = label
-            textSize = 12f
+            textSize = 12.5f
             gravity = Gravity.CENTER
-            setPadding((11 * density).toInt(), (5 * density).toInt(), (11 * density).toInt(), (5 * density).toInt())
+            setPadding((13 * density).toInt(), (6 * density).toInt(), (13 * density).toInt(), (6 * density).toInt())
             maxLines = 1
         }
         styleChip(tv, selected)
-        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (32 * density).toInt())
-        lp.marginEnd = (6 * density).toInt()
+        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (36 * density).toInt())
+        lp.marginEnd = (7 * density).toInt()
         tv.layoutParams = lp
         return tv
     }
@@ -553,9 +630,18 @@ class CustomBuilderDialog(
         tvLivePreview.text = buildFinalString()
     }
 
-    private fun copyPreview() {
+    private fun copyPreview(view: View?) {
+        pulseView(view)
         val out = buildFinalString()
         LocalStore.copyAndTrack(context, out)
+    }
+
+    private fun pulseView(view: View?) {
+        view ?: return
+        view.animate().cancel()
+        view.animate().scaleX(0.93f).scaleY(0.93f).setDuration(60L).withEndAction {
+            view.animate().scaleX(1f).scaleY(1f).setDuration(100L).setInterpolator(OvershootInterpolator(1.4f)).start()
+        }.start()
     }
 
     private fun applyTheme() {
@@ -569,7 +655,7 @@ class CustomBuilderDialog(
         rootView.findViewById<TextView>(R.id.tvSheetTitle).setTextColor(onBg)
         val btnClose = rootView.findViewById<TextView>(R.id.btnSheetClose)
         btnClose.setTextColor(onBg)
-        btnClose.background = ThemeManager.roundedCard(chipIdleFill, chipStroke, 14f)
+        btnClose.background = ThemeManager.roundedCard(chipIdleFill, chipStroke, 17f)
 
         val btnRemix = rootView.findViewById<TextView>(R.id.btnSheetRemix)
         btnRemix.background = ThemeManager.roundedCard(pillSubFill, chipStroke, 18f)
@@ -596,6 +682,9 @@ class CustomBuilderDialog(
         etName.setTextColor(onCard)
         etName.setHintTextColor(muted)
 
+        rootView.findViewById<LinearLayout>(R.id.customTabsRow).background =
+            ThemeManager.roundedCard(t.cardBg, chipStroke, 20f)
+
         listOf(
             R.id.lblUnderlineAsk, R.id.lblLetterPicker, R.id.lblSelectedCrown,
             R.id.lblGlyphGrid, R.id.lblIntroPicker, R.id.lblOutroPicker, R.id.lblEmojiPicker
@@ -607,26 +696,27 @@ class CustomBuilderDialog(
         styleChip(btnCombineIntro, combineIntroMode)
         styleChip(btnCombineOutro, combineOutroMode)
 
-        val cIntro = rootView.findViewById<TextView>(R.id.btnComplexIntro)
-        cIntro.background = ThemeManager.roundedCard(pillSubFill, chipStroke, 18f)
-        cIntro.setTextColor(accentColor)
-
-        val cOutro = rootView.findViewById<TextView>(R.id.btnComplexOutro)
-        cOutro.background = ThemeManager.roundedCard(pillSubFill, chipStroke, 18f)
-        cOutro.setTextColor(accentColor)
+        listOf(R.id.btnComplexIntro, R.id.btnComplexOutro, R.id.btnClearIntro, R.id.btnClearOutro).forEach { id ->
+            val tv = rootView.findViewById<TextView>(id)
+            tv.background = ThemeManager.roundedCard(pillSubFill, chipStroke, 16f)
+            tv.setTextColor(accentColor)
+        }
     }
 
-    private inner class GlyphAdapter(
+    private inner class TileGridAdapter(
+        private val cellHeightDp: Int,
+        private val textSizeSp: Float,
+        private val useSymbolFont: Boolean,
         private val onPick: (String) -> Unit
-    ) : RecyclerView.Adapter<GlyphAdapter.Holder>() {
+    ) : RecyclerView.Adapter<TileGridAdapter.Holder>() {
 
         private val items = mutableListOf<String>()
-        private var activeGlyph = ""
+        private var activeValue = ""
 
         fun submit(list: List<String>, active: String) {
             items.clear()
             items.addAll(list)
-            activeGlyph = active
+            activeValue = active
             notifyDataSetChanged()
         }
 
@@ -634,25 +724,28 @@ class CustomBuilderDialog(
             val tv = TextView(parent.context).apply {
                 layoutParams = ViewGroup.MarginLayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    (40 * density).toInt()
+                    (cellHeightDp * density).toInt()
                 ).apply {
-                    val m = (3 * density).toInt()
+                    val m = (4 * density).toInt()
                     setMargins(m, m, m, m)
                 }
                 gravity = Gravity.CENTER
-                textSize = 16f
-                typeface = symbolTypeface
+                textSize = textSizeSp
+                typeface = if (useSymbolFont) symbolTypeface else Typeface.DEFAULT
+                setPadding((8 * density).toInt(), (4 * density).toInt(), (8 * density).toInt(), (4 * density).toInt())
                 maxLines = 1
             }
             return Holder(tv)
         }
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
-            val g = items[position]
-            val selected = g == activeGlyph
-            holder.tv.text = g
-            styleChip(holder.tv, selected)
-            holder.tv.setOnClickListener { onPick(g) }
+            val value = items[position]
+            val selected = value == activeValue
+            holder.tv.text = value
+            val fill = if (selected) accentColor else chipIdleFill
+            holder.tv.background = ThemeManager.roundedCard(fill, if (selected) accentColor else chipStroke, 16f)
+            holder.tv.setTextColor(ThemeManager.contrastOn(fill))
+            holder.tv.setOnClickListener { onPick(value) }
         }
 
         override fun getItemCount(): Int = items.size

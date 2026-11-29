@@ -42,36 +42,34 @@ jobs:
 
     - name: Rename APKs for Release
       run: |
-        cp app/build/outputs/apk/release/app-release.apk NameMaker-v3.5.0-Release-Signed.apk
-        cp app/build/outputs/apk/debug/app-debug.apk NameMaker-v3.5.0-Debug.apk
+        cp app/build/outputs/apk/release/app-release.apk NameMaker-v3.6.0-Release-Signed.apk
+        cp app/build/outputs/apk/debug/app-debug.apk NameMaker-v3.6.0-Debug.apk
 
     - name: Upload Artifacts
       uses: actions/upload-artifact@v4
       with:
         name: NameMaker-APKs
         path: |
-          NameMaker-v3.5.0-Release-Signed.apk
-          NameMaker-v3.5.0-Debug.apk
+          NameMaker-v3.6.0-Release-Signed.apk
+          NameMaker-v3.6.0-Debug.apk
 
     - name: Publish to GitHub Releases Page
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v3.5.0
-        name: "Name Maker v3.5.0 (Custom VIP Builder Panel, Complex Intros/Outros & Salaam CROWN Grid)"
+        tag_name: v3.6.0
+        name: "Name Maker v3.6.0 (Spacious 4-Tab Custom Studio, Interactive Spotlight Tour & Performance Boost)"
         body: |
-          ### Name Maker v3.5.0 - Interactive Custom VIP Builder & Advanced Telegram Engine
+          ### Name Maker v3.6.0 - Spacious Custom VIP Studio & Interactive Spotlight Guide
 
-          **Download:** Download `NameMaker-v3.5.0-Release-Signed.apk` from **Assets** below and install directly on Android.
+          **Download:** Download `NameMaker-v3.6.0-Release-Signed.apk` from **Assets** below and install directly on Android.
 
           ---
-          #### What's New in v3.5.0:
-          - **Firebase Remote Config In-App Update Alerts:** Real-time update alerts connected to Firebase Remote Config. Instant prompt on launch and "Check for Updates" in menu, directing users directly to Telegram Channel `@sahil_stylish` to download APKs.
-          - **Interactive Custom VIP Builder (`Custom 👑`):** Open a dedicated builder sheet with a **sticky live preview** at the top, underline style prompt (`None`, `꯭ Thin`, `⃪ Arrow`, `⃪꯭ Heavy`, `͟ Double`), **step-by-step per-letter alphabet glyph customization** from Studio's `alphabet.json`, **per-letter Crown picker**, and **layer-by-layer Complex Intro & Outro Combiners**.
-          - **Telegram-Native VIP Name Generator:** Replaced all generic plain/block presets with **14 handcrafted Telegram VIP styles** combining `CROWN` sets, multi-layer complex Intros/Outros, cohesive Telegram lettering (`VIP Blend`, `Greek Velvet`, `Miao Aesthetic`, `Sans Bold Italic`, `Bold Serif`, `Fullwidth Glow`), and `3` pure no-underline Symbol+Crown styles.
-          - **Zero Dotted Circles (`◌`) & Authentic Salaam S2 Rendering:** Clean crown symbol rendering on `CROWN` and `COMBINING` tabs without unwanted dotted circles.
-          - **Community & Support Integration:** Direct links to Developer DM `@md_sahil_sk` and Telegram Channel `https://t.me/sahil_stylish` across navigation menu, header, and home screen.
+          #### What's New in v3.6.0:
+          - **Interactive Animated Spotlight Intro Tour:** On first launch (or via "App Tour Guide" in the menu), dims the screen with an animated pulsing halo around **Custom 👑**, **Name Input**, **New Styles ↻**, and **Full Studio ✏️** to interactively guide users step by step.
+          - **Spacious 4-Tab Custom Name Studio (`Custom 👑`):** Redesigned into an expansive 93%-height studio with 4 clean tabs (`Aa Letters`, `👑 Crowns`, `✨ Intros`, `🎭 Outros`), large letter slots, 6-column Crown grid, 2-column Intro/Outro cards, and zero nested scroll lag.
+          - **Clearer Controls & Instant Performance:** Renamed confusing `Shuffle` / `Remix` labels to **New Styles ↻** and **Auto Style ✨**, added first-launch user name onboarding, offloaded Firebase initialization off the main thread, and enabled hardware-accelerated tab transitions.
         files: |
-          NameMaker-v3.5.0-Release-Signed.apk
-          NameMaker-v3.5.0-Debug.apk
+          NameMaker-v3.6.0-Release-Signed.apk
+          NameMaker-v3.6.0-Debug.apk
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -12,8 +12,8 @@ android {
         applicationId = "com.sahil.namemaker"
         minSdk = 24
         targetSdk = 34
-        versionCode = 8
-        versionName = "3.5.0"
+        versionCode = 9
+        versionName = "3.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
