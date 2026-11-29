@@ -369,7 +369,7 @@ class CustomBuilderDialog(
     }
 
     private fun initDefaultState() {
-        letterTokens = NameStyler.tokensForPreset(currentName, "VIP Mix").toMutableList()
+        letterTokens = NameStyler.tokensForPreset(currentName, "Calligraphic Duo").toMutableList()
         selectedSlotIndex = findFirstLetterIndex()
         val safeCrowns = NameStyler.safeCrowns(crowns)
         val midIdx = findMidLetterIndex()
@@ -378,7 +378,7 @@ class CustomBuilderDialog(
         }
         val rng = Random(remixSeed.toLong())
         selectedIntro = NameStyler.buildComplexIntro(intros, stars, rng, allowEmoji = true)
-        selectedOutro = NameStyler.buildComplexOutro(outros, stars, rng, allowEmoji = true)
+        selectedOutro = NameStyler.buildComplexOutro(outros, stars, rng, allowEmoji = false)
     }
 
     private fun randomizeAll() {
@@ -415,7 +415,7 @@ class CustomBuilderDialog(
 
     private fun syncNameLength(newName: String) {
         val prev = letterTokens
-        val freshDefault = NameStyler.tokensForPreset(newName, "VIP Mix")
+        val freshDefault = NameStyler.tokensForPreset(newName, "Calligraphic Duo")
         val nextTokens = MutableList(newName.length) { i ->
             if (i < prev.size && i < currentName.length && currentName[i].equals(newName[i], ignoreCase = true)) {
                 prev[i]
@@ -508,7 +508,11 @@ class CustomBuilderDialog(
 
     private fun buildPresetStrip() {
         rowPresets.removeAllViews()
-        val presets = listOf("VIP Mix", "Greek Velvet", "Miao Glow", "Sans Italic", "Bold Serif", "Small Caps", "Fullwidth", "Random Mix", "Plain")
+        val presets = listOf(
+            "Calligraphic Duo", "Phantom Slash", "Miao Skyline", "Nordic Glyph",
+            "VIP Mix", "Greek Velvet", "Sans Italic", "Bold Serif", "Small Caps",
+            "Random Mix", "Plain"
+        )
         presets.forEach { name ->
             val tv = createPillChip(name, false)
             tv.setOnClickListener {
