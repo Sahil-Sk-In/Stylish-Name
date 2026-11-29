@@ -11,6 +11,7 @@ object LocalStore {
     private const val PREF_USER = "UserPrefs"
     private const val PREF_STORE = "NameMakerStore"
     private const val KEY_USER_NAME = "userName"
+    private const val KEY_NAME_SET = "has_set_user_name"
     private const val KEY_FAVORITES = "favorites_json"
     private const val KEY_RECENT = "recent_json"
     private const val KEY_RECENT_SYMBOLS = "recent_symbols_json"
@@ -19,6 +20,11 @@ object LocalStore {
     private const val KEY_EDITOR_SIZE = "editor_font_size"
     private const val MAX_RECENT = 200
     private const val MAX_RECENT_SYMBOLS = 60
+
+    fun hasSetUserName(context: Context): Boolean {
+        return context.getSharedPreferences(PREF_USER, Context.MODE_PRIVATE)
+            .getBoolean(KEY_NAME_SET, false)
+    }
 
     fun getUserName(context: Context): String {
         val name = context.getSharedPreferences(PREF_USER, Context.MODE_PRIVATE)
@@ -29,7 +35,10 @@ object LocalStore {
     fun setUserName(context: Context, name: String) {
         val safe = if (name.isBlank()) "Sahil" else name.trim()
         context.getSharedPreferences(PREF_USER, Context.MODE_PRIVATE)
-            .edit().putString(KEY_USER_NAME, safe).apply()
+            .edit()
+            .putString(KEY_USER_NAME, safe)
+            .putBoolean(KEY_NAME_SET, true)
+            .apply()
     }
 
     fun getFavorites(context: Context): MutableList<String> = readList(context, KEY_FAVORITES)

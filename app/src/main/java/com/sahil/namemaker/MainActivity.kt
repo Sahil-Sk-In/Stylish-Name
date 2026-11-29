@@ -54,7 +54,18 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             playOpeningTransition()
-            com.sahil.namemaker.utils.UpdateChecker.checkForUpdates(this, manualCheck = false)
+            if (!LocalStore.hasSetUserName(this)) {
+                window.decorView.postDelayed({
+                    if (!isFinishing && !isDestroyed) {
+                        showWelcomeNameDialog()
+                    }
+                }, 380L)
+            }
+            window.decorView.postDelayed({
+                if (!isFinishing && !isDestroyed) {
+                    com.sahil.namemaker.utils.UpdateChecker.checkForUpdates(this, manualCheck = false)
+                }
+            }, 1800L)
         }
 
         // Pre-warm fonts and assets in background after first frame so Studio & Catalog open instantly
@@ -228,6 +239,42 @@ class MainActivity : AppCompatActivity() {
             views.first.setColorFilter(c)
             views.second.setTextColor(c)
         }
+    }
+
+    private fun showWelcomeNameDialog() {
+        val density = resources.displayMetrics.density
+        val container = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding((20 * density).toInt(), (12 * density).toInt(), (20 * density).toInt(), (4 * density).toInt())
+        }
+        val input = EditText(this).apply {
+            hint = "Enter your name (e.g. Sahil)"
+            isSingleLine = true
+            setPadding((16 * density).toInt(), (14 * density).toInt(), (16 * density).toInt(), (14 * density).toInt())
+            val theme = ThemeManager.getCurrent(this@MainActivity)
+            background = ThemeManager.roundedCard(theme.cardBg, 0x337C4DFF, 16f)
+            setTextColor(ThemeManager.contrastOn(theme.cardBg))
+            setHintTextColor((ThemeManager.contrastOn(theme.cardBg) and 0x00FFFFFF) or 0x77000000.toInt())
+        }
+        container.addView(input)
+
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Welcome to Name Maker ✨")
+            .setMessage("What should we call you? Your name will personalize live VIP style previews.")
+            .setView(container)
+            .setCancelable(false)
+            .setPositiveButton("Get Started 🚀") { _, _ ->
+                val entered = input.text.toString().trim()
+                LocalStore.setUserName(this, entered.ifEmpty { "Sahil" })
+                updateNavHeader()
+                (supportFragmentManager.findFragmentByTag(TAG_HOME) as? HomeFragment)?.refreshUI()
+            }
+            .setNegativeButton("Skip") { _, _ ->
+                LocalStore.setUserName(this, "Sahil")
+                updateNavHeader()
+                (supportFragmentManager.findFragmentByTag(TAG_HOME) as? HomeFragment)?.refreshUI()
+            }
+            .show()
     }
 
     fun showChangeNameDialog() {

@@ -96,9 +96,26 @@ class CustomBuilderDialog(
         bindViews(view)
         initDefaultState()
         applyTheme()
-        rebuildAllSections()
+        buildUnderlineOptions()
+        buildLetterSlots()
+        refreshGlyphGrid()
         updateLivePreview()
         dialog.show()
+
+        // Populate lower horizontal chip strips after sheet opens so entrance is instant & lag-free
+        view.post {
+            if (dialog.isShowing) {
+                buildPresetStrip()
+                buildCrownChips()
+            }
+        }
+        view.postDelayed({
+            if (dialog.isShowing) {
+                buildIntroChips()
+                buildOutroChips()
+                buildEmojiChips()
+            }
+        }, 45L)
     }
 
     private fun bindViews(v: View) {
@@ -421,7 +438,7 @@ class CustomBuilderDialog(
 
     private fun buildIntroChips() {
         rowIntroChips.removeAllViews()
-        val rawList = NameStyler.generateComplexIntroList(intros, stars, count = 26, seed = remixSeed)
+        val rawList = NameStyler.generateComplexIntroList(intros, stars, count = 16, seed = remixSeed)
         val complexList = if (selectedIntro.isNotEmpty() && selectedIntro !in rawList) {
             listOf(selectedIntro) + rawList
         } else {
@@ -453,7 +470,7 @@ class CustomBuilderDialog(
 
     private fun buildOutroChips() {
         rowOutroChips.removeAllViews()
-        val rawList = NameStyler.generateComplexOutroList(outros, stars, count = 26, seed = remixSeed)
+        val rawList = NameStyler.generateComplexOutroList(outros, stars, count = 16, seed = remixSeed)
         val complexList = if (selectedOutro.isNotEmpty() && selectedOutro !in rawList) {
             listOf(selectedOutro) + rawList
         } else {

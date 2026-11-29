@@ -501,14 +501,18 @@ class EditorActivity : AppCompatActivity() {
     private fun animateTabTransition() {
         val rv = binding.keyboardRecyclerView
         rv.animate().cancel()
+        rv.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         rv.alpha = 0f
-        rv.translationY = 16f
+        rv.translationY = 14f
         renderActiveTab()
         rv.animate()
             .alpha(1f)
             .translationY(0f)
-            .setDuration(160L)
+            .setDuration(150L)
             .setInterpolator(DecelerateInterpolator(1.4f))
+            .withEndAction {
+                rv.setLayerType(View.LAYER_TYPE_NONE, null)
+            }
             .start()
     }
 

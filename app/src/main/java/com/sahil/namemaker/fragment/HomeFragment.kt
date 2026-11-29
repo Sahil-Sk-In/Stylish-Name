@@ -356,6 +356,9 @@ class HomeFragment : Fragment() {
 
         if (::quickAdapter.isInitialized) {
             quickAdapter.setTheme(theme)
+            if (etQuickName?.text.isNullOrBlank()) {
+                updateQuickPreview()
+            }
         }
     }
 }

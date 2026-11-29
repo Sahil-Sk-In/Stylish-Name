@@ -78,8 +78,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation("com.google.code.gson:gson:2.10.1")
 
-    // Firebase BoM & Remote Config for App Updates
+    // Firebase BoM & Remote Config for App Updates (lightweight, no Analytics cold-start overhead)
     implementation(platform("com.google.firebase:firebase-bom:32.8.0"))
     implementation("com.google.firebase:firebase-config-ktx")
-    implementation("com.google.firebase:firebase-analytics-ktx")
 }
