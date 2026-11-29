@@ -152,7 +152,7 @@ class EditorActivity : AppCompatActivity() {
         binding.editorRoot.setBackgroundColor(theme.bg)
         binding.editorHeader.setBackgroundColor(theme.dark)
         binding.headerTitle.setTextColor(onDark)
-        binding.btnFontSize.setTextColor(theme.accent)
+        binding.btnFontSize.setTextColor(if (theme.isDark) theme.accent else 0xFFFFFFFF.toInt())
         binding.btnBack.setColorFilter(onDark)
         binding.btnDots.setColorFilter(onDark)
 
@@ -580,8 +580,10 @@ class EditorActivity : AppCompatActivity() {
         val lm = if (tab.isList) {
             LinearLayoutManager(this)
         } else {
-            GridLayoutManager(this, 5)
+            GridLayoutManager(this, 7)
         }
+        binding.keyboardRecyclerView.clipToPadding = false
+        binding.keyboardRecyclerView.clipChildren = false
         binding.keyboardRecyclerView.layoutManager = lm
         keyAdapter.submitKeys(items, tab.isList)
     }
@@ -625,24 +627,8 @@ class EditorActivity : AppCompatActivity() {
                 .show()
         } else {
             val options = arrayOf("Save to Saved Tab", "Copy Symbol")
-            val trimmed = value.trim()
-            var hasNonCombining = false
-            var idx = 0
-            while (idx < trimmed.length) {
-                val cp = trimmed.codePointAt(idx)
-                val t = Character.getType(cp)
-                val isComb = t == Character.NON_SPACING_MARK.toInt() ||
-                    t == Character.COMBINING_SPACING_MARK.toInt() ||
-                    t == Character.ENCLOSING_MARK.toInt()
-                if (!isComb && !Character.isWhitespace(cp)) {
-                    hasNonCombining = true
-                    break
-                }
-                idx += Character.charCount(cp)
-            }
-            val displayTitle = if (trimmed.isNotEmpty() && !hasNonCombining) "\u25CC$trimmed" else value
             AlertDialog.Builder(this)
-                .setTitle(displayTitle)
+                .setTitle(value)
                 .setItems(options) { _, which ->
                     when (which) {
                         0 -> {

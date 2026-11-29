@@ -167,9 +167,10 @@ class CatalogFragment : Fragment() {
 
         rootView?.setBackgroundColor(theme.bg)
         headerView?.setBackgroundColor(theme.dark)
-        tvTitle?.setTextColor(theme.accent)
-        tvCount?.setTextColor(ThemeManager.contrastOn(theme.dark))
-        btnCopyAll?.setTextColor(theme.accent)
+        val onHeader = ThemeManager.contrastOn(theme.dark)
+        tvTitle?.setTextColor(onHeader)
+        tvCount?.setTextColor(if (theme.isDark) 0xFFCBD5E1.toInt() else 0xFFE9D5FF.toInt())
+        btnCopyAll?.setTextColor(if (theme.isDark) theme.accent else 0xFFFFFFFF.toInt())
 
         val searchFill = if (theme.isDark) 0xFF141120.toInt() else 0xFFFFFFFF.toInt()
         etSearch?.background = ThemeManager.roundedCard(searchFill, stroke, 32f)

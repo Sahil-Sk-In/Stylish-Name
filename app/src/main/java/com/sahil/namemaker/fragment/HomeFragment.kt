@@ -74,6 +74,7 @@ class HomeFragment : Fragment() {
     private lateinit var quickAdapter: QuickStyleAdapter
     private var cachedIntros: List<String> = emptyList()
     private var cachedOutros: List<String> = emptyList()
+    private var cachedAlphabet: Map<String, List<String>> = emptyMap()
     private var shuffleSeed = 1
     private var entrancePlayed = false
 
@@ -143,9 +144,11 @@ class HomeFragment : Fragment() {
             val ctx = requireContext()
             val tfJob = async { FontUtils.loadSymbolTypefaceAsync(ctx) }
             val catJob = async { OfflineRepository.getCatalog(ctx) }
+            val alphaJob = async { OfflineRepository.getAlphabet(ctx) }
 
             quickAdapter.setTypeface(tfJob.await())
             val sections = catJob.await()
+            cachedAlphabet = alphaJob.await()
             val namesSec = sections.find { it.id == "names" }
             val biosSec = sections.find { it.id == "bios" }
             cachedIntros = sections.find { it.id == "intro" }?.items ?: emptyList()
@@ -202,7 +205,7 @@ class HomeFragment : Fragment() {
         val ctx = context ?: return
         val raw = etQuickName?.text?.toString()?.trim().orEmpty()
         val sample = raw.ifEmpty { LocalStore.getUserName(ctx).ifBlank { "Sahil" } }
-        val list = NameStyler.generateStyles(sample, cachedIntros, cachedOutros, shuffleSeed)
+        val list = NameStyler.generateStyles(sample, cachedIntros, cachedOutros, cachedAlphabet, shuffleSeed)
         quickAdapter.submitResults(list)
     }
 

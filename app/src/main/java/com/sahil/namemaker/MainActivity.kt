@@ -127,9 +127,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateBottomNavStyles() {
         val theme = ThemeManager.getCurrent(this)
-        val activeColor = theme.accent
-        val inactiveColor = if (theme.isDark) 0xFF94A3B8.toInt() else 0xFFCBD5E1.toInt()
-        val activePill = if (theme.isDark) 0x28BB86FC else 0x26FFFFFF
+        val activeColor = if (theme.isDark) theme.accent else 0xFFFFFFFF.toInt()
+        val inactiveColor = if (theme.isDark) 0xFF94A3B8.toInt() else 0xFFD8B4FE.toInt()
+        val activePill = if (theme.isDark) 0x28BB86FC else 0x28FFFFFF
 
         val tabs = listOf(
             Triple(TAG_HOME, binding.tabHome, binding.iconHome to binding.labelHome),
@@ -180,11 +180,12 @@ class MainActivity : AppCompatActivity() {
         binding.mainContentRoot.setBackgroundColor(theme.bg)
         binding.bottomNav.background = ThemeManager.roundedCard(theme.dark, 0x33FFFFFF, 44f)
         binding.navigationView.setBackgroundColor(theme.dark)
-        val tintList = android.content.res.ColorStateList.valueOf(theme.accent)
+        val navContrast = if (theme.isDark) theme.accent else 0xFFF3E5F5.toInt()
+        val tintList = android.content.res.ColorStateList.valueOf(navContrast)
         binding.navigationView.itemIconTintList = tintList
         binding.navigationView.getHeaderView(0)?.let { hdr ->
             hdr.findViewById<android.view.View>(R.id.navHeaderRoot)?.setBackgroundColor(theme.dark)
-            hdr.findViewById<TextView>(R.id.tvNavBio)?.setTextColor(theme.accent)
+            hdr.findViewById<TextView>(R.id.tvNavBio)?.setTextColor(navContrast)
         }
 
         window.statusBarColor = theme.dark

@@ -23,12 +23,10 @@ object FontUtils {
             cachedSymbolTypeface?.let { return it }
             val appCtx = context.applicationContext
             val fontFiles = listOf(
-                "fonts/NotoSans-Regular.ttf",
                 "fonts/Noto_Sans.ttf",
-                "fonts/NotoSansMath-Regular.ttf",
                 "fonts/Noto_Sans_Math.ttf",
-                "fonts/NotoSansSymbols-Regular.ttf",
-                "fonts/NotoSansSymbols2-Regular.ttf",
+                "fonts/Noto_Sans_Symbols.ttf",
+                "fonts/Noto_Sans_Symbols_2.ttf",
                 "fonts/Noto_Sans_Hebrew.ttf",
                 "fonts/Noto_Sans_Arabic.ttf",
                 "fonts/Noto_Music.ttf",
@@ -49,7 +47,14 @@ object FontUtils {
                 "fonts/Noto_Sans_Modi.ttf",
                 "fonts/Noto_Sans_Rejang.ttf",
                 "fonts/Noto_Sans_Egyptian_Hieroglyphs.ttf",
-                "fonts/Noto_Sans_Cuneiform.ttf"
+                "fonts/Noto_Sans_Cuneiform.ttf",
+                "fonts/NotoSansKaithi-Regular.ttf",
+                "fonts/NotoSansTaiLe.ttf",
+                "fonts/NotoSansLimbu-Regular.ttf",
+                "fonts/NotoSansGothic-Regular.ttf",
+                "fonts/NotoSansBatak.ttf",
+                "fonts/NotoSerifAhom.ttf",
+                "fonts/NotoSansAnatolianHieroglyphs.ttf"
             )
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -77,7 +82,7 @@ object FontUtils {
             }
 
             val fallback = try {
-                Typeface.createFromAsset(appCtx.assets, "fonts/NotoSans-Regular.ttf")
+                Typeface.createFromAsset(appCtx.assets, "fonts/Noto_Sans.ttf")
             } catch (_: Exception) {
                 Typeface.DEFAULT
             }
