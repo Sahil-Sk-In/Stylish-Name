@@ -2,14 +2,14 @@
   "parameters": {
     "latest_version_code": {
       "defaultValue": {
-        "value": "9"
+        "value": "11"
       },
       "description": "Latest release versionCode (app will prompt to update if installed versionCode is less than this)",
       "valueType": "NUMBER"
     },
     "latest_version_name": {
       "defaultValue": {
-        "value": "3.6.0"
+        "value": "3.8.0"
       },
       "description": "Latest release version name",
       "valueType": "STRING"
@@ -23,7 +23,7 @@
     },
     "update_message": {
       "defaultValue": {
-        "value": "A new version of Name Maker is available on Telegram with new fonts, VIP styles, and enhancements!"
+        "value": "A new version of Name Maker (v3.8.0) is available with restored classic multi-layer VIP ribbons, aesthetic bio styles, and performance optimizations!"
       },
       "description": "Update changelog shown in popup",
       "valueType": "STRING"

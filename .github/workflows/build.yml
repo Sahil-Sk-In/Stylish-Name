@@ -50,34 +50,35 @@ jobs:
 
     - name: Rename APKs for Release
       run: |
-        cp app/build/outputs/apk/release/app-release.apk NameMaker-v3.7.0-Release-Signed.apk
-        cp app/build/outputs/apk/debug/app-debug.apk NameMaker-v3.7.0-Debug.apk
+        cp app/build/outputs/apk/release/app-release.apk NameMaker-v3.8.0-Release-Signed.apk
+        cp app/build/outputs/apk/debug/app-debug.apk NameMaker-v3.8.0-Debug.apk
 
     - name: Upload Artifacts
       uses: actions/upload-artifact@v4
       with:
         name: NameMaker-APKs
         path: |
-          NameMaker-v3.7.0-Release-Signed.apk
-          NameMaker-v3.7.0-Debug.apk
+          NameMaker-v3.8.0-Release-Signed.apk
+          NameMaker-v3.8.0-Debug.apk
 
     - name: Publish to GitHub Releases Page
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v3.7.0
-        name: "Name Maker v3.7.0 (AI-Style Intent Engine & Hand-Crafted 2-Char Composite Alphabets)"
+        tag_name: v3.8.0
+        name: "Name Maker v3.8.0 (Restored Classic Multi-Layer VIP & Bio Styler)"
         body: |
-          ### Name Maker v3.7.0 - Hand-Crafted Dual-Glyph Alphabets & Smart Mood Engine
+          ### Name Maker v3.8.0 - Restored Classic Multi-Layer VIP & Aesthetic Bio Engine
 
-          **Download:** Download `NameMaker-v3.7.0-Release-Signed.apk` from **Assets** below and install directly on Android.
+          **Download:** Download `NameMaker-v3.8.0-Release-Signed.apk` from **Assets** below and install directly on Android.
 
           ---
-          #### What's New in v3.7.0:
-          - **4 Brand-New Hand-Crafted Complex Unicode Alphabets:** Introduces **Calligraphic Duo** (`𝒻𝐥`, `꧊᱂`, `𝛌̵`, `𝛛̵`, `ʃ̵`, `ⱶ꧊`, `꧊ꝛ`, `ටි`), **Phantom Slash** (`𝚲̵`, `𝐂̷`, `ᗞ̷`, `˫།`, `ı̊`, `›‹`), **Miao Skyline**, and **Nordic Glyph**, forged with verified 2-character ligatures and rare scripts across `a–z` & `A–Z`.
-          - **Smart Algorithmic Mood & Intent Styling:** Automatically detects the tone of your input (Royal, Dark, Aesthetic, Devotional, Cyber, Balanced), prioritizes fitting vibes cleanly at the top, converts tags/numbers cleanly (`⁰⁰⁷`), and adapts intro/outro density so names stay sleek and compact instead of turning into sprawling bios.
-          - **Clean Intro-Mixed Emoji Design:** Eliminated repetitive double-sided flanking emojis (`$e ... $e`); emojis now blend natively inside curated intro filigree or remain cleanly minimal.
+          #### What's New in v3.8.0:
+          - Restored the beloved multi-layer aesthetic intro and outro styling algorithm for names, bios, and profile quotes.
+          - Re-enabled complex ribbon stems, winged blade frames, and ornate crown pairs.
+          - Full 4-tab Custom Studio integration with live preview and custom glyph picker.
+          - Enhanced compatibility for Android 7.0+ through Android 15.
         files: |
-          NameMaker-v3.7.0-Release-Signed.apk
-          NameMaker-v3.7.0-Debug.apk
+          NameMaker-v3.8.0-Release-Signed.apk
+          NameMaker-v3.8.0-Debug.apk
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
