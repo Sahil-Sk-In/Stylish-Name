@@ -3,7 +3,7 @@
     android:id="@+id/cardRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
+    android:layout_marginBottom="9dp"
     android:background="@drawable/bg_card_rounded"
     android:gravity="center_vertical"
     android:orientation="horizontal"
@@ -15,8 +15,19 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:lineSpacingExtra="3dp"
+        android:paddingEnd="6dp"
         android:textColor="#1A1A2E"
-        android:textSize="17sp" />
+        android:textSize="16sp" />
+
+    <ImageButton
+        android:id="@+id/btnEdit"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Open in Studio"
+        android:padding="7dp"
+        android:src="@drawable/ic_edit_pencil" />
 
     <ImageButton
         android:id="@+id/btnFav"
@@ -24,7 +35,7 @@
         android:layout_height="34dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Favorite"
-        android:padding="6dp"
+        android:padding="7dp"
         android:src="@drawable/ic_star" />
 
     <ImageButton
@@ -33,6 +44,6 @@
         android:layout_height="34dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Copy"
-        android:padding="6dp"
+        android:padding="7dp"
         android:src="@drawable/ic_copy" />
 </LinearLayout>

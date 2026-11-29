@@ -50,6 +50,13 @@ class StyleRowAdapter(
         notifyDataSetChanged()
     }
 
+    fun appendItems(moreItems: List<StyleDisplayItem>) {
+        if (moreItems.isEmpty()) return
+        val start = items.size
+        items.addAll(moreItems)
+        notifyItemRangeInserted(start, moreItems.size)
+    }
+
     fun getAllValues(): List<String> = items.map { it.value }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
@@ -60,8 +67,8 @@ class StyleRowAdapter(
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val item = items[position]
         val cardFill = theme.cardBg
-        val stroke = if (theme.isDark) 0xFF2D3348.toInt() else 0x22000000
-        holder.cardRoot.background = ThemeManager.roundedCard(cardFill, stroke, 28f)
+        val stroke = if (theme.isDark) 0xFF2B2340.toInt() else 0x1A4A148C
+        holder.cardRoot.background = ThemeManager.roundedCard(cardFill, stroke, 26f)
 
         val textColor = ThemeManager.contrastOn(cardFill)
         holder.tvValue.typeface = typeface
@@ -69,14 +76,20 @@ class StyleRowAdapter(
         holder.tvValue.text = if (item.label != null) "${item.label}\n${item.value}" else item.value
 
         val isFav = LocalStore.isFavorite(context, item.value)
+        holder.btnEdit.setColorFilter((textColor and 0x00FFFFFF) or 0x99000000.toInt())
         holder.btnFav.setColorFilter(if (isFav) 0xFFF59E0B.toInt() else (textColor and 0x55FFFFFF))
-        holder.btnCopy.setColorFilter(textColor)
+        holder.btnCopy.setColorFilter(theme.accent)
 
         holder.itemView.setOnClickListener {
             LocalStore.copyAndTrack(context, item.value)
         }
         holder.btnCopy.setOnClickListener {
             LocalStore.copyAndTrack(context, item.value)
+        }
+        holder.btnEdit.setOnClickListener {
+            val intent = Intent(context, EditorActivity::class.java)
+            intent.putExtra("preset_text", item.value)
+            context.startActivity(intent)
         }
         holder.btnFav.setOnClickListener {
             val nowFav = LocalStore.toggleFavorite(context, item.value)
@@ -93,13 +106,13 @@ class StyleRowAdapter(
     private fun showPreviewDialog(value: String) {
         val preview = TextView(context).apply {
             text = value
-            textSize = 26f
+            textSize = 24f
             typeface = this@StyleRowAdapter.typeface
             gravity = Gravity.CENTER
             setPadding(48, 56, 48, 56)
             setTextIsSelectable(true)
             setTextColor(Color.WHITE)
-            setBackgroundColor(0xFF1A1A2E.toInt())
+            setBackgroundColor(0xFF1A052E.toInt())
         }
         val isFav = LocalStore.isFavorite(context, value)
         AlertDialog.Builder(context)
@@ -128,6 +141,7 @@ class StyleRowAdapter(
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
         val cardRoot: LinearLayout = view.findViewById(R.id.cardRoot)
         val tvValue: TextView = view.findViewById(R.id.tvItemValue)
+        val btnEdit: ImageButton = view.findViewById(R.id.btnEdit)
         val btnFav: ImageButton = view.findViewById(R.id.btnFav)
         val btnCopy: ImageButton = view.findViewById(R.id.btnCopy)
     }

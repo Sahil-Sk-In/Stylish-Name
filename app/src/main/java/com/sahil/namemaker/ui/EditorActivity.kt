@@ -99,6 +99,7 @@ class EditorActivity : AppCompatActivity() {
         val initialText = if (!preset.isNullOrEmpty()) preset else LocalStore.getEditorText(this)
         binding.editor.setText(initialText)
         binding.editor.setSelection(initialText.length)
+        binding.tvCharCount.text = "${initialText.length} chars"
         history.reset(initialText)
 
         keyAdapter = KeyboardKeyAdapter(
@@ -179,6 +180,13 @@ class EditorActivity : AppCompatActivity() {
             it.background = ThemeManager.roundedCard(theme.cardBg, 0x22000000, 14f)
         }
 
+        val stroke = if (theme.isDark) 0xFF2B2340.toInt() else 0x1A4A148C
+        val onCard = ThemeManager.contrastOn(theme.cardBg)
+        binding.editor.background = ThemeManager.roundedCard(theme.cardBg, stroke, 28f)
+        binding.editor.setTextColor(onCard)
+        binding.editor.setHintTextColor((onCard and 0x00FFFFFF) or 0x77000000.toInt())
+        binding.tvCharCount.setTextColor((onCard and 0x00FFFFFF) or 0x88000000.toInt())
+
         val cornerColor = if (theme.isDark) theme.toolbar else theme.primary
         binding.btnCornerSave.background = ThemeManager.roundedCard(cornerColor, 0x22000000, 24f)
         binding.btnCornerCopy.background = ThemeManager.roundedCard(cornerColor, 0x22000000, 24f)
@@ -201,6 +209,8 @@ class EditorActivity : AppCompatActivity() {
         binding.editor.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val len = s?.length ?: 0
+                binding.tvCharCount.text = "$len chars"
                 if (!restoringHistory) {
                     history.push(s?.toString() ?: "")
                 }
@@ -418,7 +428,7 @@ class EditorActivity : AppCompatActivity() {
         tabs.add(KeyboardTab("cat_decorations", "DECORATIONS", isList = true))
         tabs.add(KeyboardTab("cat_little_abc", "LITTLE ABC"))
         tabs.add(KeyboardTab("cat_stars", "STARS"))
-        tabs.add(KeyboardTab("cat_sets", "SETS"))
+        tabs.add(KeyboardTab("cat_sets", "CROWN"))
         tabs.add(KeyboardTab("RECENT", "RECENT"))
         tabs.add(KeyboardTab("SAVED", "SAVED", isList = true))
 
@@ -615,8 +625,24 @@ class EditorActivity : AppCompatActivity() {
                 .show()
         } else {
             val options = arrayOf("Save to Saved Tab", "Copy Symbol")
+            val trimmed = value.trim()
+            var hasNonCombining = false
+            var idx = 0
+            while (idx < trimmed.length) {
+                val cp = trimmed.codePointAt(idx)
+                val t = Character.getType(cp)
+                val isComb = t == Character.NON_SPACING_MARK.toInt() ||
+                    t == Character.COMBINING_SPACING_MARK.toInt() ||
+                    t == Character.ENCLOSING_MARK.toInt()
+                if (!isComb && !Character.isWhitespace(cp)) {
+                    hasNonCombining = true
+                    break
+                }
+                idx += Character.charCount(cp)
+            }
+            val displayTitle = if (trimmed.isNotEmpty() && !hasNonCombining) "\u25CC$trimmed" else value
             AlertDialog.Builder(this)
-                .setTitle(value)
+                .setTitle(displayTitle)
                 .setItems(options) { _, which ->
                     when (which) {
                         0 -> {

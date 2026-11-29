@@ -45,11 +45,31 @@ class KeyboardKeyAdapter(
         return KeyHolder(tv)
     }
 
+    private fun formatDisplayText(raw: String): String {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return raw
+        var hasVisibleNonCombining = false
+        var i = 0
+        while (i < trimmed.length) {
+            val cp = trimmed.codePointAt(i)
+            val type = Character.getType(cp)
+            val isCombining = type == Character.NON_SPACING_MARK.toInt() ||
+                type == Character.COMBINING_SPACING_MARK.toInt() ||
+                type == Character.ENCLOSING_MARK.toInt()
+            if (!isCombining && !Character.isWhitespace(cp)) {
+                hasVisibleNonCombining = true
+                break
+            }
+            i += Character.charCount(cp)
+        }
+        return if (!hasVisibleNonCombining) "\u25CC$trimmed" else raw
+    }
+
     override fun onBindViewHolder(holder: KeyHolder, position: Int) {
         val value = items[position]
         val tv = holder.textView
         tv.typeface = typeface
-        tv.text = value
+        tv.text = if (listMode) value else formatDisplayText(value)
 
         val fill = theme.cardBg
         val stroke = if (theme.isDark) 0xFF333B52.toInt() else 0x22000000
@@ -66,11 +86,11 @@ class KeyboardKeyAdapter(
             tv.setPadding(padH, padV, padH, padV)
             tv.textSize = 16f
         } else {
-            tv.layoutParams.height = (48 * context.resources.displayMetrics.density).toInt()
+            tv.layoutParams.height = (54 * context.resources.displayMetrics.density).toInt()
             tv.maxLines = 1
             tv.gravity = Gravity.CENTER
-            tv.setPadding(6, 6, 6, 6)
-            tv.textSize = 19f
+            tv.setPadding(6, 8, 6, 8)
+            tv.textSize = 18f
         }
 
         tv.setOnClickListener { onKeyClick(value) }

@@ -106,9 +106,15 @@ class MainActivity : AppCompatActivity() {
         header.findViewById<TextView>(R.id.tvNavName)?.text = LocalStore.getUserName(this)
     }
 
+    fun openCatalogTab(mode: String) {
+        switchTab(TAG_CATALOG)
+        (supportFragmentManager.findFragmentByTag(TAG_CATALOG) as? CatalogFragment)?.selectFilter(mode)
+    }
+
     fun switchTab(tag: String) {
         currentTag = tag
         val tx = supportFragmentManager.beginTransaction()
+        tx.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
         listOf(TAG_HOME, TAG_CATALOG).forEach { t ->
             val frag = supportFragmentManager.findFragmentByTag(t)
             if (frag != null) {
@@ -123,17 +129,19 @@ class MainActivity : AppCompatActivity() {
         val theme = ThemeManager.getCurrent(this)
         val activeColor = theme.accent
         val inactiveColor = if (theme.isDark) 0xFF94A3B8.toInt() else 0xFFCBD5E1.toInt()
+        val activePill = if (theme.isDark) 0x28BB86FC else 0x26FFFFFF
 
-        val items = listOf(
-            Triple(TAG_HOME, binding.iconHome, binding.labelHome),
-            Triple(TAG_CATALOG, binding.iconCatalog, binding.labelCatalog)
+        val tabs = listOf(
+            Triple(TAG_HOME, binding.tabHome, binding.iconHome to binding.labelHome),
+            Triple(TAG_CATALOG, binding.tabCatalog, binding.iconCatalog to binding.labelCatalog)
         )
 
-        items.forEach { (tag, icon, label) ->
+        tabs.forEach { (tag, container, views) ->
             val selected = tag == currentTag
             val c = if (selected) activeColor else inactiveColor
-            icon.setColorFilter(c)
-            label.setTextColor(c)
+            container.background = if (selected) ThemeManager.roundedCard(activePill, 0x00000000, 34f) else null
+            views.first.setColorFilter(c)
+            views.second.setTextColor(c)
         }
     }
 

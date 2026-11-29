@@ -34,36 +34,35 @@ jobs:
 
     - name: Rename APKs for Release
       run: |
-        cp app/build/outputs/apk/release/app-release.apk NameMaker-v3.2.0-Release-Signed.apk
-        cp app/build/outputs/apk/debug/app-debug.apk NameMaker-v3.2.0-Debug.apk
+        cp app/build/outputs/apk/release/app-release.apk NameMaker-v3.3.0-Release-Signed.apk
+        cp app/build/outputs/apk/debug/app-debug.apk NameMaker-v3.3.0-Debug.apk
 
     - name: Upload Artifacts
       uses: actions/upload-artifact@v4
       with:
         name: NameMaker-APKs
         path: |
-          NameMaker-v3.2.0-Release-Signed.apk
-          NameMaker-v3.2.0-Debug.apk
+          NameMaker-v3.3.0-Release-Signed.apk
+          NameMaker-v3.3.0-Debug.apk
 
     - name: Publish to GitHub Releases Page
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v3.2.0
-        name: "Name Maker v3.2.0 (Custom Icon, Instant Launch, Clean Studio & Curated Styles)"
+        tag_name: v3.3.0
+        name: "Name Maker v3.3.0 (Modern Bento UI, Live Instant Converter & 4,642+ Fresh Unicode Styles)"
         body: |
-          ### Name Maker v3.2.0 - Complete Offline Release
+          ### Name Maker v3.3.0 - Complete Modern Redesign & Fresh Telegram Unicode Collection
 
-          **Download:** Download `NameMaker-v3.2.0-Release-Signed.apk` from **Assets** below and install directly on Android.
+          **Download:** Download `NameMaker-v3.3.0-Release-Signed.apk` from **Assets** below and install directly on Android.
 
           ---
-          #### What's New in v3.2.0:
-          - **New Custom App Icon & Instant Dark Launch:** Custom luxury crown fountain-pen monogram icon across all adaptive/legacy densities, deep Royal Purple splash screen (zero white flash on startup), background asset/font preloading, and smooth entrance animations.
-          - **Clean UI & Two Focused Themes:** Streamlined bottom navigation (**Home** & **Catalog**), **Royal Purple** and **AMOLED Black** themes, clean sidebar drawer, and **OPEN STUDIO** hero launch button.
-          - **Professional Name Maker Studio:** Focused 8-button toolbar (`Undo`, `Redo`, `Left`, `Right`, `Space`, `Paste`, `Del`, `Clear`), dedicated corner `Save` & `Copy` buttons, 12 clean studio tabs, long-press any symbol to save into the **SAVED** tab, long-press editor box to save finished names, and an animated 3-step first-time coachmark guide.
-          - **Clean Catalog & Saved Tab:** Curated **2,536 Stylish Names** and **523 Bios & Quotes** (all chat/bot artifacts removed) plus a live **Saved ★** tab.
-          - **Expanded Curated Assets:** **112 Intros** & **122 Outros** (including 130 handcrafted new designs), **2,324 A–Z Alphabet styles** enriched with clean Unicode/confusable variants, rendered with 15 bundled Noto script & math fonts (100% offline, signed release).
+          #### What's New in v3.3.0:
+          - **100% Original Modern Bento UI:** Redesigned Home Hub with a **Bento Studio Hero Card**, one-tap **Royal / AMOLED** quick-toggle, live collection stat tiles (`Stylish Names`, `Unicode Bios`, `Saved Vault`), and a modern active-pill floating bottom dock.
+          - **Live Instant Name Styler:** Type any name on Home to preview 20+ Unicode font styles & Telegram-style decorated wrappers live (`Shuffle ✨`), with one-tap Copy or direct Edit in Studio.
+          - **4,642 Fresh Special Unicode Names & Bios:** Completely purged legacy data and injected **2,974 Stylish Names** and **1,668 Special Unicode Bios & Quotes** harvested fresh from curated Telegram style channels, alongside **112 Intros**, **122 Outros**, and **2,324 A–Z Alphabet styles**.
+          - **120fps Smooth Performance & R8 Hardening:** Progressive paged rendering (`200` items/page) with debounced background search in Catalog, live char counter + dark canvas in Studio, background asset preloading, R8 code shrinking (`minifyEnabled`), and resource shrinking.
         files: |
-          NameMaker-v3.2.0-Release-Signed.apk
-          NameMaker-v3.2.0-Debug.apk
+          NameMaker-v3.3.0-Release-Signed.apk
+          NameMaker-v3.3.0-Debug.apk
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
