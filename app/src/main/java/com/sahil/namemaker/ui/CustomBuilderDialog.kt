@@ -147,16 +147,16 @@ class CustomBuilderDialog(
         tvLivePreview.typeface = symbolTypeface
 
         tabViews = listOf(
-            v.findViewById(R.id.tabLetters),
-            v.findViewById(R.id.tabCrowns),
-            v.findViewById(R.id.tabIntros),
-            v.findViewById(R.id.tabOutros)
+            v.findViewById<TextView>(R.id.tabLetters),
+            v.findViewById<TextView>(R.id.tabCrowns),
+            v.findViewById<TextView>(R.id.tabIntros),
+            v.findViewById<TextView>(R.id.tabOutros)
         )
         paneViews = listOf(
-            v.findViewById(R.id.paneLetters),
-            v.findViewById(R.id.paneCrowns),
-            v.findViewById(R.id.paneIntros),
-            v.findViewById(R.id.paneOutros)
+            v.findViewById<View>(R.id.paneLetters),
+            v.findViewById<View>(R.id.paneCrowns),
+            v.findViewById<View>(R.id.paneIntros),
+            v.findViewById<View>(R.id.paneOutros)
         )
         tabViews.forEachIndexed { idx, tv ->
             tv.setOnClickListener { selectWorkspaceTab(idx, animate = true) }
