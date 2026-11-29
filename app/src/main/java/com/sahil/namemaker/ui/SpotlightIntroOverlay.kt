@@ -12,11 +12,11 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.sahil.namemaker.utils.LocalStore
 import com.sahil.namemaker.utils.ThemeManager
 import kotlin.math.max
@@ -270,7 +270,7 @@ class SpotlightIntroOverlay(
             morphAnimator?.cancel()
             morphAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = 320L
-                interpolator = FastOutSlowInInterpolator()
+                interpolator = AccelerateDecelerateInterpolator()
                 addUpdateListener { anim ->
                     val f = anim.animatedValue as Float
                     currentRect.set(

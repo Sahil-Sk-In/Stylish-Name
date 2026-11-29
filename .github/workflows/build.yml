@@ -31,7 +31,8 @@ jobs:
 
     - name: Build Release and Debug APKs
       run: |
-        gradle assembleRelease assembleDebug --stacktrace --info 2>&1 | tee build_output.log
+        set -o pipefail
+        gradle assembleRelease assembleDebug --stacktrace 2>&1 | tee build_output.log
 
     - name: Upload Build Log on Failure
       if: failure()
