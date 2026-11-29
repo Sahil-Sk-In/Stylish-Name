@@ -1,4 +1,6 @@
 -keep class com.sahil.namemaker.data.** { *; }
+-keep class com.sahil.namemaker.utils.** { *; }
+-keep class com.sahil.namemaker.ui.** { *; }
 -keep class com.google.gson.** { *; }
 -keepattributes Signature
 -keepattributes *Annotation*

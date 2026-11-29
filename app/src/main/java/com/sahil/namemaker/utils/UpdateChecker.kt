@@ -8,7 +8,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.FirebaseApp
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
-import com.sahil.namemaker.BuildConfig
 
 object UpdateChecker {
 
@@ -39,16 +38,29 @@ object UpdateChecker {
             return
         }
 
-        // Set minimal cache interval so users receive instant alerts when an update is posted
+        // Set minimal cache interval (60s) so users receive instant alerts when an update is posted
         val configSettings = FirebaseRemoteConfigSettings.Builder()
-            .setMinimumFetchIntervalInSeconds(if (BuildConfig.DEBUG) 0L else 300L)
+            .setMinimumFetchIntervalInSeconds(60L)
             .build()
 
         remoteConfig.setConfigSettingsAsync(configSettings)
 
+        val pInfo = try {
+            activity.packageManager.getPackageInfo(activity.packageName, 0)
+        } catch (_: Exception) {
+            null
+        }
+        val currentVersionCode = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            pInfo?.longVersionCode ?: 8L
+        } else {
+            @Suppress("DEPRECATION")
+            pInfo?.versionCode?.toLong() ?: 8L
+        }
+        val currentVersionName = pInfo?.versionName ?: "3.5.0"
+
         val defaults: Map<String, Any> = mapOf(
-            KEY_LATEST_VERSION_CODE to BuildConfig.VERSION_CODE.toLong(),
-            KEY_LATEST_VERSION_NAME to BuildConfig.VERSION_NAME,
+            KEY_LATEST_VERSION_CODE to currentVersionCode,
+            KEY_LATEST_VERSION_NAME to currentVersionName,
             KEY_UPDATE_TITLE to "New Update Available! 🚀",
             KEY_UPDATE_MESSAGE to "A new version of Name Maker is available on our Telegram channel with new fonts, VIP styles, and enhancements!",
             KEY_UPDATE_URL to DEFAULT_TELEGRAM_URL,
@@ -60,7 +72,6 @@ object UpdateChecker {
             if (activity.isFinishing || activity.isDestroyed) return@addOnCompleteListener
 
             val latestVersionCode = remoteConfig.getLong(KEY_LATEST_VERSION_CODE)
-            val currentVersionCode = BuildConfig.VERSION_CODE.toLong()
 
             if (latestVersionCode > currentVersionCode) {
                 val latestVersionName = remoteConfig.getString(KEY_LATEST_VERSION_NAME).ifEmpty { "3.5.0" }
@@ -72,7 +83,7 @@ object UpdateChecker {
                 val dialogMessage = buildString {
                     append(updateMessage)
                     append("\n\n")
-                    append("• Installed: v${BuildConfig.VERSION_NAME} (b${BuildConfig.VERSION_CODE})\n")
+                    append("• Installed: v$currentVersionName (b$currentVersionCode)\n")
                     append("• New Version: v$latestVersionName (b$latestVersionCode)")
                 }
 
@@ -103,7 +114,7 @@ object UpdateChecker {
             } else if (manualCheck) {
                 Toast.makeText(
                     activity,
-                    "You're using the latest version (v${BuildConfig.VERSION_NAME})!",
+                    "You're using the latest version (v$currentVersionName)!",
                     Toast.LENGTH_SHORT
                 ).show()
             }

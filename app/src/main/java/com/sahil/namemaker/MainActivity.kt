@@ -30,6 +30,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private var currentTag = TAG_HOME
+    private val tabHistory = mutableListOf<String>()
+    private var exitDialog: androidx.appcompat.app.AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_NameMaker)
@@ -46,6 +48,7 @@ class MainActivity : AppCompatActivity() {
 
         setupBottomNav()
         setupDrawer()
+        setupBackNavigation()
         switchTab(TAG_HOME)
         applyCurrentTheme()
 
@@ -130,8 +133,63 @@ class MainActivity : AppCompatActivity() {
         (supportFragmentManager.findFragmentByTag(TAG_CATALOG) as? CatalogFragment)?.selectFilter(mode)
     }
 
-    fun switchTab(tag: String) {
+    private fun setupBackNavigation() {
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    binding.drawerLayout.closeDrawer(GravityCompat.START)
+                    return
+                }
+                if (tabHistory.isNotEmpty()) {
+                    val previousTab = tabHistory.removeAt(tabHistory.lastIndex)
+                    switchTab(previousTab, addToHistory = false)
+                    return
+                }
+                showExitConfirmDialog()
+            }
+        })
+    }
+
+    private fun showExitConfirmDialog() {
+        if (exitDialog?.isShowing == true) {
+            exitDialog?.dismiss()
+            finish()
+            return
+        }
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Exit App?")
+            .setMessage("Are you sure you want to exit Name Maker?")
+            .setPositiveButton("Yes") { _, _ ->
+                finish()
+            }
+            .setNegativeButton("No", null)
+            .create()
+
+        dialog.setOnKeyListener { d, keyCode, event ->
+            if (keyCode == android.view.KeyEvent.KEYCODE_BACK) {
+                if (event.action == android.view.KeyEvent.ACTION_UP) {
+                    d.dismiss()
+                    finish()
+                }
+                true
+            } else {
+                false
+            }
+        }
+        exitDialog = dialog
+        dialog.show()
+    }
+
+    fun switchTab(tag: String, addToHistory: Boolean = true) {
         val changed = currentTag != tag
+        if (changed && addToHistory) {
+            if (tabHistory.lastOrNull() != currentTag) {
+                tabHistory.add(currentTag)
+            }
+            if (tabHistory.size > 10) {
+                tabHistory.removeAt(0)
+            }
+        }
         currentTag = tag
         val tx = supportFragmentManager.beginTransaction()
         tx.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
