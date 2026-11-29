@@ -1,0 +1,46 @@
+{
+  "parameters": {
+    "latest_version_code": {
+      "defaultValue": {
+        "value": "9"
+      },
+      "description": "Latest release versionCode (app will prompt to update if installed versionCode is less than this)",
+      "valueType": "NUMBER"
+    },
+    "latest_version_name": {
+      "defaultValue": {
+        "value": "3.6.0"
+      },
+      "description": "Latest release version name",
+      "valueType": "STRING"
+    },
+    "update_title": {
+      "defaultValue": {
+        "value": "New Update Available! 🚀"
+      },
+      "description": "Update popup title",
+      "valueType": "STRING"
+    },
+    "update_message": {
+      "defaultValue": {
+        "value": "A new version of Name Maker is available on Telegram with new fonts, VIP styles, and enhancements!"
+      },
+      "description": "Update changelog shown in popup",
+      "valueType": "STRING"
+    },
+    "update_url": {
+      "defaultValue": {
+        "value": "https://t.me/sahil_stylish"
+      },
+      "description": "Download link or Telegram channel URL",
+      "valueType": "STRING"
+    },
+    "is_force_update": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "description": "Whether the user must update before continuing",
+      "valueType": "BOOLEAN"
+    }
+  }
+}
