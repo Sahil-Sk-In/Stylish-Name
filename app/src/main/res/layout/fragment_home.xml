@@ -286,8 +286,23 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:text="Instant Style Converter"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="VIP Name Styler"
                 android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnCustomBuilder"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:layout_marginEnd="6dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="Custom 👑"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView

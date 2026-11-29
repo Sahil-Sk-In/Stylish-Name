@@ -11,7 +11,9 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
@@ -20,6 +22,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.sahil.namemaker.R
 import com.sahil.namemaker.adapter.KeyboardKeyAdapter
 import com.sahil.namemaker.data.CatalogSection
@@ -262,15 +265,19 @@ class EditorActivity : AppCompatActivity() {
         }
 
         binding.btnCornerSave.setOnClickListener {
-            saveCurrentEditorText()
+            animateCopyPress(binding.btnCornerSave) {
+                saveCurrentEditorText()
+            }
         }
 
         binding.btnCornerCopy.setOnClickListener {
-            val txt = getSelectedOrAllText()
-            if (txt.isNotEmpty()) {
-                LocalStore.copyAndTrack(this, txt, "Copied to clipboard!")
-            } else {
-                copyActiveTabItems(spaced = false)
+            animateCopyPress(binding.btnCornerCopy) {
+                val txt = getSelectedOrAllText()
+                if (txt.isNotEmpty()) {
+                    LocalStore.copyAndTrack(this, txt, "Copied to clipboard!")
+                } else {
+                    copyActiveTabItems(spaced = false)
+                }
             }
         }
         binding.btnCornerCopy.setOnLongClickListener {
@@ -470,9 +477,11 @@ class EditorActivity : AppCompatActivity() {
             val tv = LayoutInflater.from(this).inflate(R.layout.item_alpha_tab, container, false) as TextView
             tv.text = letter
             tv.setOnClickListener {
-                activeLetter = letter
-                updateLetterChipStyles()
-                renderActiveTab()
+                if (activeLetter != letter) {
+                    activeLetter = letter
+                    updateLetterChipStyles()
+                    animateTabTransition()
+                }
             }
             val lp = LinearLayout.LayoutParams((36 * density).toInt(), (32 * density).toInt())
             lp.marginEnd = (4 * density).toInt()
@@ -486,7 +495,21 @@ class EditorActivity : AppCompatActivity() {
         if (index !in tabs.indices) return
         activeTabIndex = index
         updateTabStyles()
+        animateTabTransition()
+    }
+
+    private fun animateTabTransition() {
+        val rv = binding.keyboardRecyclerView
+        rv.animate().cancel()
+        rv.alpha = 0f
+        rv.translationY = 16f
         renderActiveTab()
+        rv.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(160L)
+            .setInterpolator(DecelerateInterpolator(1.4f))
+            .start()
     }
 
     private fun updateTabStyles() {
@@ -585,7 +608,7 @@ class EditorActivity : AppCompatActivity() {
         binding.keyboardRecyclerView.clipToPadding = false
         binding.keyboardRecyclerView.clipChildren = false
         binding.keyboardRecyclerView.layoutManager = lm
-        keyAdapter.submitKeys(items, tab.isList)
+        keyAdapter.submitKeys(items, tab.isList, useSystemDefault = false)
     }
 
     private fun onKeyTapped(value: String) {
@@ -603,44 +626,109 @@ class EditorActivity : AppCompatActivity() {
         }
     }
 
+    private fun animateCopyPress(view: View?, onDone: (() -> Unit)? = null) {
+        if (view == null) {
+            onDone?.invoke()
+            return
+        }
+        view.animate().cancel()
+        view.animate()
+            .scaleX(0.92f)
+            .scaleY(0.92f)
+            .setDuration(70L)
+            .withEndAction {
+                view.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(110L)
+                    .setInterpolator(OvershootInterpolator(1.4f))
+                    .withEndAction {
+                        onDone?.invoke()
+                    }
+                    .start()
+            }
+            .start()
+    }
+
     private fun onKeyLongPressed(value: String) {
         val tab = tabs.getOrNull(activeTabIndex)
-        if (tab?.id == "SAVED") {
-            val options = arrayOf("Copy", "Delete from Saved")
-            AlertDialog.Builder(this)
-                .setTitle("Saved Item")
-                .setMessage(value)
-                .setItems(options) { _, which ->
-                    when (which) {
-                        0 -> LocalStore.copyAndTrack(this, value)
-                        1 -> {
-                            LocalStore.deleteSavedText(this, value)
-                            if (LocalStore.isFavorite(this, value)) {
-                                LocalStore.toggleFavorite(this, value)
-                            }
-                            renderActiveTab()
-                            Toast.makeText(this, "Removed from Saved", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
-        } else {
-            val options = arrayOf("Save to Saved Tab", "Copy Symbol")
-            AlertDialog.Builder(this)
-                .setTitle(value)
-                .setItems(options) { _, which ->
-                    when (which) {
-                        0 -> {
-                            LocalStore.saveText(this, value)
-                            Toast.makeText(this, "Saved to Saved tab!", Toast.LENGTH_SHORT).show()
-                        }
-                        1 -> LocalStore.copyAndTrack(this, value)
-                    }
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
+        val isSavedTab = tab?.id == "SAVED"
+        showSymbolActionDialog(value, isSavedTab)
+    }
+
+    private fun showSymbolActionDialog(value: String, isSavedTab: Boolean) {
+        val theme = ThemeManager.getCurrent(this)
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.dialog_symbol_action, null)
+        dialog.setContentView(view)
+
+        val tvTitle = view.findViewById<TextView>(R.id.tvDialogTitle)
+        val tvPreview = view.findViewById<TextView>(R.id.tvSymbolPreview)
+        val previewBox = view.findViewById<FrameLayout>(R.id.symbolPreviewBox)
+        val btnCopy = view.findViewById<TextView>(R.id.btnActionCopy)
+        val btnSave = view.findViewById<TextView>(R.id.btnActionSave)
+        val btnCancel = view.findViewById<TextView>(R.id.btnActionCancel)
+
+        val cardFill = theme.cardBg
+        val onCard = ThemeManager.contrastOn(cardFill)
+        val accent = theme.accent
+        val onAccent = ThemeManager.contrastOn(accent)
+
+        view.findViewById<LinearLayout>(R.id.dialogContainer).background =
+            ThemeManager.roundedCard(theme.bg, 0x22000000, 24f)
+
+        tvTitle.setTextColor((onCard and 0x00FFFFFF) or 0x99000000.toInt())
+        tvTitle.text = if (isSavedTab) "Saved Item Options" else "Symbol Options"
+
+        val stroke = if (theme.isDark) 0xFF333B52.toInt() else 0x18000000
+        previewBox.background = ThemeManager.roundedCard(cardFill, stroke, 18f)
+        tvPreview.typeface = if (::symbolTypeface.isInitialized) symbolTypeface else Typeface.DEFAULT
+        tvPreview.setTextColor(onCard)
+        tvPreview.text = value
+
+        btnCopy.background = ThemeManager.roundedCard(accent, 0x22000000, 20f)
+        btnCopy.setTextColor(onAccent)
+        btnCopy.setOnClickListener {
+            animateCopyPress(btnCopy) {
+                LocalStore.copyAndTrack(this, value)
+                dialog.dismiss()
+            }
         }
+
+        if (isSavedTab) {
+            btnSave.text = "🗑 Delete"
+            btnSave.background = ThemeManager.roundedCard(0xFFD32F2F.toInt(), 0x22000000, 20f)
+            btnSave.setTextColor(0xFFFFFFFF.toInt())
+            btnSave.setOnClickListener {
+                animateCopyPress(btnSave) {
+                    LocalStore.deleteSavedText(this, value)
+                    if (LocalStore.isFavorite(this, value)) {
+                        LocalStore.toggleFavorite(this, value)
+                    }
+                    renderActiveTab()
+                    Toast.makeText(this, "Removed from Saved", Toast.LENGTH_SHORT).show()
+                    dialog.dismiss()
+                }
+            }
+        } else {
+            btnSave.text = "🔖 Save Item"
+            val secondaryFill = if (theme.isDark) 0xFF352B52.toInt() else 0xFFEDE7F6.toInt()
+            val secondaryText = if (theme.isDark) 0xFFE0E0E0.toInt() else 0xFF4A148C.toInt()
+            btnSave.background = ThemeManager.roundedCard(secondaryFill, 0x22000000, 20f)
+            btnSave.setTextColor(secondaryText)
+            btnSave.setOnClickListener {
+                animateCopyPress(btnSave) {
+                    LocalStore.saveText(this, value)
+                    Toast.makeText(this, "Saved to Saved tab!", Toast.LENGTH_SHORT).show()
+                    dialog.dismiss()
+                }
+            }
+        }
+
+        btnCancel.setTextColor((onCard and 0x00FFFFFF) or 0x88000000.toInt())
+        btnCancel.setOnClickListener { dialog.dismiss() }
+
+        dialog.show()
     }
 
     private fun insertAtCursor(text: String) {

@@ -35,7 +35,6 @@ import com.sahil.namemaker.utils.NameStyler
 import com.sahil.namemaker.utils.ThemeManager
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
-import java.util.Calendar
 
 class HomeFragment : Fragment() {
     private var rootView: View? = null
@@ -66,14 +65,18 @@ class HomeFragment : Fragment() {
     private var quickStylerBar: LinearLayout? = null
     private var iconQuickSparkle: ImageView? = null
     private var tvQuickSectionTitle: TextView? = null
+    private var btnCustomBuilder: TextView? = null
     private var btnShuffleQuick: TextView? = null
     private var etQuickName: EditText? = null
     private var btnClearQuick: ImageButton? = null
     private var rvQuickStyles: RecyclerView? = null
 
     private lateinit var quickAdapter: QuickStyleAdapter
+    private var cachedSymbolTypeface: Typeface = Typeface.DEFAULT
     private var cachedIntros: List<String> = emptyList()
     private var cachedOutros: List<String> = emptyList()
+    private var cachedCrowns: List<String> = emptyList()
+    private var cachedStars: List<String> = emptyList()
     private var cachedAlphabet: Map<String, List<String>> = emptyMap()
     private var shuffleSeed = 1
     private var entrancePlayed = false
@@ -92,6 +95,19 @@ class HomeFragment : Fragment() {
 
         btnProfile?.setOnClickListener {
             (activity?.findViewById<DrawerLayout>(R.id.drawerLayout))?.openDrawer(GravityCompat.START)
+        }
+
+        tvGreeting?.setOnClickListener {
+            val ctx = context ?: return@setOnClickListener
+            val items = arrayOf("Join Channel (t.me/sahil_stylish)", "Developer DM (@md_sahil_sk)")
+            android.app.AlertDialog.Builder(ctx)
+                .setTitle("Sahil Community")
+                .setItems(items) { _, which ->
+                    val url = if (which == 0) "https://t.me/sahil_stylish" else "https://t.me/md_sahil_sk"
+                    (activity as? MainActivity)?.openExternalUrl(url)
+                }
+                .setNegativeButton("Close", null)
+                .show()
         }
 
         btnThemeToggle?.setOnClickListener {
@@ -113,6 +129,23 @@ class HomeFragment : Fragment() {
         cardBrowseNames?.setOnClickListener { (activity as? MainActivity)?.openCatalogTab("names") }
         cardBrowseBios?.setOnClickListener { (activity as? MainActivity)?.openCatalogTab("bios") }
         cardSavedVault?.setOnClickListener { (activity as? MainActivity)?.openCatalogTab("saved") }
+
+        btnCustomBuilder?.setOnClickListener {
+            val ctx = context ?: return@setOnClickListener
+            val raw = etQuickName?.text?.toString()?.trim().orEmpty()
+            val sample = raw.ifEmpty { LocalStore.getUserName(ctx).ifBlank { "Sahil" } }
+            com.sahil.namemaker.ui.CustomBuilderDialog(
+                context = ctx,
+                initialText = sample,
+                symbolTypeface = cachedSymbolTypeface,
+                intros = cachedIntros,
+                outros = cachedOutros,
+                crowns = cachedCrowns,
+                stars = cachedStars,
+                alphabet = cachedAlphabet,
+                onSavedVaultChanged = { refreshUI() }
+            ).show()
+        }
 
         btnShuffleQuick?.setOnClickListener {
             shuffleSeed++
@@ -146,13 +179,17 @@ class HomeFragment : Fragment() {
             val catJob = async { OfflineRepository.getCatalog(ctx) }
             val alphaJob = async { OfflineRepository.getAlphabet(ctx) }
 
-            quickAdapter.setTypeface(tfJob.await())
+            val tf = tfJob.await()
+            cachedSymbolTypeface = tf
+            quickAdapter.setTypeface(tf)
             val sections = catJob.await()
             cachedAlphabet = alphaJob.await()
             val namesSec = sections.find { it.id == "names" }
             val biosSec = sections.find { it.id == "bios" }
             cachedIntros = sections.find { it.id == "intro" }?.items ?: emptyList()
             cachedOutros = sections.find { it.id == "outro" }?.items ?: emptyList()
+            cachedCrowns = sections.find { it.id == "sets" }?.items ?: emptyList()
+            cachedStars = sections.find { it.id == "stars" }?.items ?: emptyList()
 
             tvNamesCount?.text = String.format("%,d", namesSec?.items?.size ?: 0)
             tvBiosCount?.text = String.format("%,d", biosSec?.items?.size ?: 0)
@@ -189,6 +226,7 @@ class HomeFragment : Fragment() {
         quickStylerBar = v.findViewById(R.id.quickStylerBar)
         iconQuickSparkle = v.findViewById(R.id.iconQuickSparkle)
         tvQuickSectionTitle = v.findViewById(R.id.tvQuickSectionTitle)
+        btnCustomBuilder = v.findViewById(R.id.btnCustomBuilder)
         btnShuffleQuick = v.findViewById(R.id.btnShuffleQuick)
         etQuickName = v.findViewById(R.id.etQuickName)
         btnClearQuick = v.findViewById(R.id.btnClearQuick)
@@ -205,7 +243,15 @@ class HomeFragment : Fragment() {
         val ctx = context ?: return
         val raw = etQuickName?.text?.toString()?.trim().orEmpty()
         val sample = raw.ifEmpty { LocalStore.getUserName(ctx).ifBlank { "Sahil" } }
-        val list = NameStyler.generateStyles(sample, cachedIntros, cachedOutros, cachedAlphabet, shuffleSeed)
+        val list = NameStyler.generateStyles(
+            rawInput = sample,
+            intros = cachedIntros,
+            outros = cachedOutros,
+            crowns = cachedCrowns,
+            stars = cachedStars,
+            alphabet = cachedAlphabet,
+            seed = shuffleSeed
+        )
         quickAdapter.submitResults(list)
     }
 
@@ -257,8 +303,8 @@ class HomeFragment : Fragment() {
         val name = LocalStore.getUserName(ctx)
         tvCenterTitle?.text = "Hello, $name"
         tvCenterTitle?.setTextColor(onBg)
-        tvGreeting?.text = timeBasedGreeting()
-        tvGreeting?.setTextColor((onBg and 0x00FFFFFF) or 0xAA000000.toInt())
+        tvGreeting?.text = "@sahil_stylish  •  DM: @md_sahil_sk"
+        tvGreeting?.setTextColor(if (theme.isDark) theme.accent else theme.dark)
 
         // Modern gradient fill for Hero Studio Card
         val gradColors = if (theme.isDark) {
@@ -296,6 +342,9 @@ class HomeFragment : Fragment() {
         quickStylerBar?.background = ThemeManager.roundedCard(theme.cardBg, stroke, 28f)
         iconQuickSparkle?.setColorFilter(theme.accent)
         tvQuickSectionTitle?.setTextColor(onCard)
+        val customFill = if (theme.isDark) theme.accent else theme.dark
+        btnCustomBuilder?.background = ThemeManager.roundedCard(customFill, customFill, 28f)
+        btnCustomBuilder?.setTextColor(ThemeManager.contrastOn(customFill))
         btnShuffleQuick?.background = ThemeManager.roundedCard(if (theme.isDark) 0xFF2B1C45.toInt() else 0xFFF3E5F5.toInt(), stroke, 28f)
         btnShuffleQuick?.setTextColor(countColor)
 
@@ -307,16 +356,6 @@ class HomeFragment : Fragment() {
 
         if (::quickAdapter.isInitialized) {
             quickAdapter.setTheme(theme)
-        }
-    }
-
-    private fun timeBasedGreeting(): String {
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        return when (hour) {
-            in 5..11 -> "Good Morning • Stylish Names & Bios"
-            in 12..16 -> "Good Afternoon • Stylish Names & Bios"
-            in 17..20 -> "Good Evening • Stylish Names & Bios"
-            else -> "Late Night • Stylish Names & Bios"
         }
     }
 }

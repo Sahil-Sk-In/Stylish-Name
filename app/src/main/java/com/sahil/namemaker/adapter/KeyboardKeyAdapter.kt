@@ -21,6 +21,7 @@ class KeyboardKeyAdapter(
 
     private val items = mutableListOf<String>()
     private var listMode = false
+    private var useDefaultTypeface = false
     private var theme: S2Theme = ThemeManager.getCurrent(context)
 
     fun setTypeface(newTypeface: Typeface) {
@@ -33,10 +34,11 @@ class KeyboardKeyAdapter(
         notifyDataSetChanged()
     }
 
-    fun submitKeys(keys: List<String>, isListMode: Boolean) {
+    fun submitKeys(keys: List<String>, isListMode: Boolean, useSystemDefault: Boolean = false) {
         items.clear()
         items.addAll(keys)
         listMode = isListMode
+        useDefaultTypeface = useSystemDefault
         notifyDataSetChanged()
     }
 
@@ -48,12 +50,12 @@ class KeyboardKeyAdapter(
     override fun onBindViewHolder(holder: KeyHolder, position: Int) {
         val value = items[position]
         val tv = holder.textView
-        tv.typeface = typeface
+        tv.typeface = if (useDefaultTypeface) Typeface.DEFAULT else typeface
         tv.text = value
 
         val fill = theme.cardBg
-        val stroke = if (theme.isDark) 0xFF333B52.toInt() else 0x22000000
-        tv.background = ThemeManager.roundedCard(fill, stroke, 18f)
+        val stroke = if (theme.isDark) 0xFF333B52.toInt() else 0x18000000
+        tv.background = ThemeManager.roundedCard(fill, stroke, 16f)
         tv.setTextColor(ThemeManager.contrastOn(fill))
 
         if (listMode) {
@@ -70,7 +72,7 @@ class KeyboardKeyAdapter(
             tv.maxLines = 1
             tv.gravity = Gravity.CENTER
             tv.setPadding(4, 4, 4, 4)
-            tv.textSize = 15f
+            tv.textSize = if (useDefaultTypeface) 14f else 15f
         }
 
         tv.setOnClickListener { onKeyClick(value) }

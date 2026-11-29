@@ -1,10 +1,13 @@
 package com.sahil.namemaker
 
 import android.app.AlertDialog
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.animation.DecelerateInterpolator
 import android.widget.EditText
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
 import androidx.lifecycle.lifecycleScope
@@ -48,6 +51,7 @@ class MainActivity : AppCompatActivity() {
 
         if (savedInstanceState == null) {
             playOpeningTransition()
+            com.sahil.namemaker.utils.UpdateChecker.checkForUpdates(this, manualCheck = false)
         }
 
         // Pre-warm fonts and assets in background after first frame so Studio & Catalog open instantly
@@ -91,13 +95,28 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupDrawer() {
         updateNavHeader()
+        binding.navigationView.getHeaderView(0)?.findViewById<TextView>(R.id.tvNavBio)?.setOnClickListener {
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+            openExternalUrl("https://t.me/sahil_stylish")
+        }
         binding.navigationView.setNavigationItemSelectedListener { item ->
             binding.drawerLayout.closeDrawer(GravityCompat.START)
             when (item.itemId) {
                 R.id.nav_change_name -> showChangeNameDialog()
                 R.id.nav_theme -> showThemePickerDialog()
+                R.id.nav_channel -> openExternalUrl("https://t.me/sahil_stylish")
+                R.id.nav_dm -> openExternalUrl("https://t.me/md_sahil_sk")
+                R.id.nav_update -> com.sahil.namemaker.utils.UpdateChecker.checkForUpdates(this, manualCheck = true)
             }
             true
+        }
+    }
+
+    fun openExternalUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
+            Toast.makeText(this, "No app found to open link", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -112,6 +131,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun switchTab(tag: String) {
+        val changed = currentTag != tag
         currentTag = tag
         val tx = supportFragmentManager.beginTransaction()
         tx.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
@@ -123,6 +143,13 @@ class MainActivity : AppCompatActivity() {
         }
         tx.commitAllowingStateLoss()
         updateBottomNavStyles()
+        if (changed) {
+            val target = if (tag == TAG_HOME) binding.tabHome else binding.tabCatalog
+            target.animate().cancel()
+            target.scaleX = 0.94f
+            target.scaleY = 0.94f
+            target.animate().scaleX(1f).scaleY(1f).setDuration(120L).setInterpolator(android.view.animation.OvershootInterpolator(1.4f)).start()
+        }
     }
 
     private fun updateBottomNavStyles() {
@@ -183,6 +210,7 @@ class MainActivity : AppCompatActivity() {
         val navContrast = if (theme.isDark) theme.accent else 0xFFF3E5F5.toInt()
         val tintList = android.content.res.ColorStateList.valueOf(navContrast)
         binding.navigationView.itemIconTintList = tintList
+        binding.navigationView.itemTextColor = tintList
         binding.navigationView.getHeaderView(0)?.let { hdr ->
             hdr.findViewById<android.view.View>(R.id.navHeaderRoot)?.setBackgroundColor(theme.dark)
             hdr.findViewById<TextView>(R.id.tvNavBio)?.setTextColor(navContrast)

@@ -34,36 +34,36 @@ jobs:
 
     - name: Rename APKs for Release
       run: |
-        cp app/build/outputs/apk/release/app-release.apk NameMaker-v3.4.0-Release-Signed.apk
-        cp app/build/outputs/apk/debug/app-debug.apk NameMaker-v3.4.0-Debug.apk
+        cp app/build/outputs/apk/release/app-release.apk NameMaker-v3.5.0-Release-Signed.apk
+        cp app/build/outputs/apk/debug/app-debug.apk NameMaker-v3.5.0-Debug.apk
 
     - name: Upload Artifacts
       uses: actions/upload-artifact@v4
       with:
         name: NameMaker-APKs
         path: |
-          NameMaker-v3.4.0-Release-Signed.apk
-          NameMaker-v3.4.0-Debug.apk
+          NameMaker-v3.5.0-Release-Signed.apk
+          NameMaker-v3.5.0-Debug.apk
 
     - name: Publish to GitHub Releases Page
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v3.4.0
-        name: "Name Maker v3.4.0 (Clean Unicode Shaping Fix, 7-Col CROWN Studio Grid & Curated Name Styler)"
+        tag_name: v3.5.0
+        name: "Name Maker v3.5.0 (Custom VIP Builder Panel, Complex Intros/Outros & Salaam CROWN Grid)"
         body: |
-          ### Name Maker v3.4.0 - Font Shaping Fix, Studio CROWN Upgrade & Contrast Polish
+          ### Name Maker v3.5.0 - Interactive Custom VIP Builder & Advanced Telegram Engine
 
-          **Download:** Download `NameMaker-v3.4.0-Release-Signed.apk` from **Assets** below and install directly on Android.
+          **Download:** Download `NameMaker-v3.5.0-Release-Signed.apk` from **Assets** below and install directly on Android.
 
           ---
-          #### What's New in v3.4.0:
-          - **Zero Dotted-Circle Shaping Fix:** Unmapped fallback `U+25CC` across 32 bundled Noto TTF script & symbol fonts (`Noto_Sans`, `Noto_Sans_Meetei_Mayek`, `Noto_Sans_Ethiopic`, `Noto_Sans_Hebrew`, `Noto_Sans_Arabic`, `NotoSansKaithi`, `NotoSansTaiLe`, `NotoSansLimbu`, `NotoSansGothic`, `NotoSansBatak`, `NotoSerifAhom`, `NotoSansAnatolianHieroglyphs`, and more) so combining underlines (`꯭`, `⃪`) and diacritics attach cleanly without spurious `◌` glyphs.
-          - **Studio CROWN Tab & Compact 7-Column Grid:** Replaced `SETS` with `CROWN`, removed dotted-circle prefixes in key tiles, and upgraded keyboard tiles to a compact 7-column `44dp` grid with crisp white header contrast (`Size: 14▼`).
-          - **High-Contrast Royal Purple Headers & Navigation:** Fixed selected bottom-bar tab, Catalog header title, `Copy Tab` button, and navigation drawer contrast on dark purple bars.
-          - **Refined Instant Name Styler:** Added coherent Telegram underlined styles (full underline across all letters + Intro/Outro) alongside 3 clean Symbol + Intro + Outro presets with zero underlines.
-          - **Catalog Hygiene Polish:** Purged broken `◌` entries, plain-text spam/bot promos, and disguised profanity, leaving **2,945 clean Stylish Names** and **1,651 Unicode Bios & Quotes**.
+          #### What's New in v3.5.0:
+          - **Firebase Remote Config In-App Update Alerts:** Real-time update alerts connected to Firebase Remote Config. Instant prompt on launch and "Check for Updates" in menu, directing users directly to Telegram Channel `@sahil_stylish` to download APKs.
+          - **Interactive Custom VIP Builder (`Custom 👑`):** Open a dedicated builder sheet with a **sticky live preview** at the top, underline style prompt (`None`, `꯭ Thin`, `⃪ Arrow`, `⃪꯭ Heavy`, `͟ Double`), **step-by-step per-letter alphabet glyph customization** from Studio's `alphabet.json`, **per-letter Crown picker**, and **layer-by-layer Complex Intro & Outro Combiners**.
+          - **Telegram-Native VIP Name Generator:** Replaced all generic plain/block presets with **14 handcrafted Telegram VIP styles** combining `CROWN` sets, multi-layer complex Intros/Outros, cohesive Telegram lettering (`VIP Blend`, `Greek Velvet`, `Miao Aesthetic`, `Sans Bold Italic`, `Bold Serif`, `Fullwidth Glow`), and `3` pure no-underline Symbol+Crown styles.
+          - **Zero Dotted Circles (`◌`) & Authentic Salaam S2 Rendering:** Clean crown symbol rendering on `CROWN` and `COMBINING` tabs without unwanted dotted circles.
+          - **Community & Support Integration:** Direct links to Developer DM `@md_sahil_sk` and Telegram Channel `https://t.me/sahil_stylish` across navigation menu, header, and home screen.
         files: |
-          NameMaker-v3.4.0-Release-Signed.apk
-          NameMaker-v3.4.0-Debug.apk
+          NameMaker-v3.5.0-Release-Signed.apk
+          NameMaker-v3.5.0-Debug.apk
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

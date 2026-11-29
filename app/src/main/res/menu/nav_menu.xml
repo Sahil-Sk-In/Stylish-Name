@@ -12,4 +12,20 @@
                 android:title="Theme (Royal Purple / AMOLED)" />
         </menu>
     </item>
+    <item android:title="Community &amp; Support">
+        <menu>
+            <item
+                android:id="@+id/nav_channel"
+                android:icon="@drawable/ic_telegram"
+                android:title="Telegram Channel (@sahil_stylish)" />
+            <item
+                android:id="@+id/nav_dm"
+                android:icon="@drawable/ic_chat_round"
+                android:title="Developer DM (@md_sahil_sk)" />
+            <item
+                android:id="@+id/nav_update"
+                android:icon="@drawable/ic_sparkle"
+                android:title="Check for Updates" />
+        </menu>
+    </item>
 </menu>

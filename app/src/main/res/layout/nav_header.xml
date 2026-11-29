@@ -3,11 +3,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/navHeaderRoot"
     android:layout_width="match_parent"
-    android:layout_height="170dp"
+    android:layout_height="176dp"
     android:background="#4A148C"
     android:gravity="bottom"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="22dp">
 
     <androidx.cardview.widget.CardView
         android:layout_width="56dp"
@@ -41,7 +41,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:lineSpacingExtra="2dp"
-        android:text="Offline Name Maker &amp; Style Studio"
+        android:text="Channel: @sahil_stylish  •  DM: @md_sahil_sk"
         android:textColor="#E1BEE7"
-        android:textSize="13sp" />
+        android:textSize="12.5sp" />
 </LinearLayout>

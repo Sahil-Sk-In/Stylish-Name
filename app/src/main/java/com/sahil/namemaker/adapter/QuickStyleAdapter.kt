@@ -63,9 +63,17 @@ class QuickStyleAdapter(
         holder.btnCopy.setColorFilter(theme.accent)
 
         holder.cardRoot.setOnClickListener {
+            it.animate().cancel()
+            it.animate().scaleX(0.97f).scaleY(0.97f).setDuration(60L).withEndAction {
+                it.animate().scaleX(1f).scaleY(1f).setDuration(90L).start()
+            }.start()
             LocalStore.copyAndTrack(context, item.styledText)
         }
         holder.btnCopy.setOnClickListener {
+            it.animate().cancel()
+            it.animate().scaleX(0.85f).scaleY(0.85f).setDuration(60L).withEndAction {
+                it.animate().scaleX(1f).scaleY(1f).setDuration(100L).setInterpolator(android.view.animation.OvershootInterpolator(1.4f)).start()
+            }.start()
             LocalStore.copyAndTrack(context, item.styledText)
         }
         holder.btnEdit.setOnClickListener {

@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "589824399304",
+    "project_id": "my-new-project-a510e",
+    "storage_bucket": "my-new-project-a510e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:589824399304:android:935c731a6ec8053a6b52fd",
+        "android_client_info": {
+          "package_name": "com.sahil.namemaker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "589824399304-od0o74a5hd656hk454edj81hi7rbkhhp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD4uiyWMtXLL7lakD-Hd9_5MidlGYTs-V0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "589824399304-2dihhdfdtr9lbbc4giod0tmdeuu658pf.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
