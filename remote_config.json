@@ -2,14 +2,14 @@
   "parameters": {
     "latest_version_code": {
       "defaultValue": {
-        "value": "12"
+        "value": "13"
       },
       "description": "Latest release versionCode (app will prompt to update if installed versionCode is less than this)",
       "valueType": "NUMBER"
     },
     "latest_version_name": {
       "defaultValue": {
-        "value": "3.9.0"
+        "value": "3.10.0"
       },
       "description": "Latest release version name",
       "valueType": "STRING"
@@ -23,7 +23,7 @@
     },
     "update_message": {
       "defaultValue": {
-        "value": "A new version of Name Maker (v3.9.0) is available with unbroken continuous underlines, tight intro/outro clamping, and multi-line aesthetic bio frames!"
+        "value": "A new version of Name Maker (v3.10.0) is available with restored classic VIP styling, unbroken underlines, and aesthetic bio frames!"
       },
       "description": "Update changelog shown in popup",
       "valueType": "STRING"
